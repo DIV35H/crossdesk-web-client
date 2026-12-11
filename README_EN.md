@@ -1,3 +1,8 @@
+> **VendiDesk Web Client** is a modified version of CrossDesk Web Client, maintained separately
+> for our own use. It is not the official CrossDesk product and is not affiliated with or
+> endorsed by the CrossDesk project. See [vendidesk/NOTICE.md](vendidesk/NOTICE.md) and
+> [vendidesk/CHANGES.md](vendidesk/CHANGES.md). The original README follows unchanged.
+
 # CrossDesk Web Client
 
 Connect to a [CrossDesk](https://github.com/kunkundi/crossdesk) desktop client from your browser using its device ID and password. View the remote desktop, play remote audio, and control the computer with a keyboard, mouse, or touch device.

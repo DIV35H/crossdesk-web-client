@@ -1,0 +1,13 @@
+# VendiDesk Web Client. Start with:  docker compose up -d
+# Page address: https://<server address>:8443/
+services:
+  vendidesk-web:
+    image: nginx:1.27-alpine
+    container_name: vendidesk_web
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./site:/site:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - "${CROSSDESK_DATA_DIR:-/var/lib/crossdesk}/certs:/certs:ro"

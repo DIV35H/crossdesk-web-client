@@ -7,59 +7,35 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>CrossDesk Web Client - 浏览器远程桌面客户端</title>
+    <title>VendiDesk Web Client - 浏览器远程桌面客户端</title>
     <meta
       name="description"
-      content="CrossDesk Web Client 是 CrossDesk 的浏览器远程桌面客户端，可通过设备 ID 和密码连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
+      content="VendiDesk Web Client 是 VendiDesk 的浏览器远程桌面客户端，可通过设备 ID 和密码连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
     />
     <meta
       name="keywords"
-      content="CrossDesk, CrossDesk Web Client, 远程桌面, WebRTC, 远程控制, 浏览器远程连接"
+      content="VendiDesk, VendiDesk Web Client, 远程桌面, WebRTC, 远程控制, 浏览器远程连接"
     />
-    <meta name="application-name" content="CrossDesk Web Client" />
-    <meta name="author" content="CrossDesk" />
-    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-    <link rel="canonical" href="https://web.crossdesk.cn/" />
+    <meta name="application-name" content="VendiDesk Web Client" />
+    <meta name="author" content="VendiDesk" />
+    <meta name="robots" content="noindex,nofollow" />
 
     <!-- 搜索和社交分享展示 -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="CrossDesk" />
-    <meta property="og:title" content="CrossDesk Web Client - 浏览器远程桌面客户端" />
+    <meta property="og:site_name" content="VendiDesk" />
+    <meta property="og:title" content="VendiDesk Web Client - 浏览器远程桌面客户端" />
     <meta
       property="og:description"
-      content="在浏览器中使用 CrossDesk 连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
+      content="在浏览器中使用 VendiDesk 连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
     />
-    <meta property="og:url" content="https://web.crossdesk.cn/" />
-    <meta property="og:image" content="https://web.crossdesk.cn/icons/crossdesk-180-square.png" />
-    <meta property="og:image:alt" content="CrossDesk Web Client" />
+    <meta property="og:image:alt" content="VendiDesk Web Client" />
     <meta property="og:locale" content="zh_CN" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="CrossDesk Web Client - 浏览器远程桌面客户端" />
+    <meta name="twitter:title" content="VendiDesk Web Client - 浏览器远程桌面客户端" />
     <meta
       name="twitter:description"
-      content="在浏览器中使用 CrossDesk 连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
+      content="在浏览器中使用 VendiDesk 连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
     />
-    <meta name="twitter:image" content="https://web.crossdesk.cn/icons/crossdesk-180-square.png" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "CrossDesk Web Client",
-        "alternateName": "CrossDesk",
-        "url": "https://web.crossdesk.cn/",
-        "description": "CrossDesk Web Client 是 CrossDesk 的浏览器远程桌面客户端，可通过设备 ID 和密码连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。",
-        "applicationCategory": "RemoteDesktopApplication",
-        "operatingSystem": "Windows, macOS, Linux, Android, iOS",
-        "browserRequirements": "Requires a modern browser with WebRTC support",
-        "inLanguage": "zh-CN",
-        "image": "https://web.crossdesk.cn/icons/crossdesk-180-square.png",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
-      }
-    </script>
 
     <!-- iOS Web App 配置 -->
     <meta name="mobile-web-app-capable" content="yes" />
@@ -68,7 +44,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="apple-mobile-web-app-title" content="CrossDesk" />
+    <meta name="apple-mobile-web-app-title" content="VendiDesk" />
     <meta name="theme-color" content="#edf4fc" />
 
     <!-- 图标配置 -->
@@ -83,11 +59,10 @@
 
     <link rel="stylesheet" href="file_manager.css?v=2026.12.10.1">
     <link rel="stylesheet" href="styles.css?v=2026.12.10.1" />
-    <script src="sponsors.js?v=2026.12.10.1" defer></script>
     <script
       src="vendor/adapter-9.0.1.min.js"
-      onload="console.info('[CrossDesk] Loaded WebRTC adapter from local: vendor/adapter-9.0.1.min.js');"
-      onerror="console.warn('[CrossDesk] Failed to load local WebRTC adapter. Falling back to pinned CDN version.');(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/webrtc-adapter@9.0.1/out/adapter.min.js';s.onload=function(){console.warn('[CrossDesk] Loaded WebRTC adapter from CDN fallback: https://cdn.jsdelivr.net/npm/webrtc-adapter@9.0.1/out/adapter.min.js');};s.onerror=function(){console.error('[CrossDesk] Failed to load WebRTC adapter from both local and CDN fallback.');};document.head.appendChild(s);}());"
+      onload="console.info('[VendiDesk] Loaded WebRTC adapter from local: vendor/adapter-9.0.1.min.js');"
+      onerror="console.warn('[VendiDesk] Failed to load local WebRTC adapter. Falling back to pinned CDN version.');(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/webrtc-adapter@9.0.1/out/adapter.min.js';s.onload=function(){console.warn('[VendiDesk] Loaded WebRTC adapter from CDN fallback: https://cdn.jsdelivr.net/npm/webrtc-adapter@9.0.1/out/adapter.min.js');};s.onerror=function(){console.error('[VendiDesk] Failed to load WebRTC adapter from both local and CDN fallback.');};document.head.appendChild(s);}());"
     ></script>
   </head>
   <body>
@@ -97,7 +72,7 @@
         <main class="connection-layout" aria-labelledby="connection-title">
           <div class="connection-intro">
             <h1 id="connection-title">面向未来的<span>远程桌面。</span></h1>
-            <p>CrossDesk 是一款免费开源的跨平台远程桌面软件。通过 MCP，你可以用自然语言让 AI 操作远程设备。</p>
+            <p>VendiDesk 是一款免费开源的跨平台远程桌面软件。通过 MCP，你可以用自然语言让 AI 操作远程设备。</p>
           </div>
           <section class="connection-panel" aria-label="连接设备">
             <div
@@ -153,38 +128,15 @@
             </form>
             <p id="client-version" class="client-version" aria-label="Web 客户端版本" hidden></p>
           </section>
-          <nav class="connection-resources" aria-label="CrossDesk 资源">
+          <nav class="connection-resources" aria-label="VendiDesk 资源">
             <div class="resource-actions">
-              <a href="https://www.crossdesk.cn/download/">下载 CrossDesk</a>
               <a href="#transmission-id">打开 Web 客户端</a>
             </div>
             <div class="resource-links">
-              <a href="https://github.com/kunkundi/crossdesk-web-client">查看源代码</a>
-              <a href="https://www.crossdesk.cn/self-hosting/">自托管指南</a>
-              <a href="https://www.crossdesk.cn/#sponsor">赞助支持</a>
+              <a href="https://github.com/DIV35H/crossdesk-web-client">查看源代码</a>
+              <a href="https://github.com/DIV35H/crossdesk-web-client/blob/vendidesk/vendidesk/NOTICE.md" title="VendiDesk Web Client is a modified version of CrossDesk Web Client (LGPL-3.0) and is not affiliated with the CrossDesk project.">Modified version of CrossDesk Web Client</a>
             </div>
           </nav>
-          <aside class="connection-sponsors" aria-labelledby="connection-sponsors-title">
-            <h2 id="connection-sponsors-title">特别赞助</h2>
-            <div class="sponsor-viewport">
-              <div class="sponsor-brands">
-                <a href="https://crossdesk.hualong-ai.com/" target="_blank" rel="sponsored noopener noreferrer">
-                  <img src="icons/hualongai.webp" width="32" height="32" alt="" />
-                  <span class="sponsor-name">
-                    <strong>华龙算力</strong>
-                    <span lang="en">HuaLongAI</span>
-                  </span>
-                </a>
-                <a href="https://zhenapi.ai/p/crossdesk" target="_blank" rel="sponsored noopener noreferrer">
-                  <img src="icons/zhenapi.webp" width="32" height="32" alt="" />
-                  <span class="sponsor-name">
-                    <strong>真API</strong>
-                    <span lang="en">ZhenAPI.AI</span>
-                  </span>
-                </a>
-              </div>
-            </div>
-          </aside>
         </main>
       </div>
 
@@ -425,6 +377,7 @@
     </div>
 
 
+    <script src="vendidesk-config.js"></script>
     <script src="control.js?v=2026.12.10.1"></script>
     <script src="turn_credentials.js?v=2026.12.10.1"></script>
     <script src="file_download.js?v=2026.12.10.1"></script>
