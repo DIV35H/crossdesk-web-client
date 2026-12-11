@@ -195,7 +195,7 @@ test("a failed answer send reports failure and closes the peer", async () => {
   await settle();
   assert.equal(c.answers().length, 0);
   assert.equal(peer.iceConnectionState, "closed");
-  assert.match(c.elements["connection-feedback"].textContent, /连接失败/);
+  assert.match(c.elements["connection-feedback"].textContent, /Connection failed/);
   assert.ok(c.errors.some(([message]) => message === "Failed to handle offer"));
 });
 
@@ -206,5 +206,5 @@ test("the overall connection deadline still closes a peer that never connects", 
   c.advance(20000);
   await settle();
   assert.equal(peer.iceConnectionState, "closed");
-  assert.match(c.elements["connection-feedback"].textContent, /连接超时/);
+  assert.match(c.elements["connection-feedback"].textContent, /Connection timed out/);
 });

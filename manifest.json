@@ -1,7 +1,7 @@
 {
   "name": "VendiDesk Web Client",
   "short_name": "VendiDesk",
-  "description": "VendiDesk 的浏览器远程桌面客户端，支持通过 WebRTC 连接远程桌面并进行鼠标键盘控制。",
+  "description": "The VendiDesk remote desktop client for browsers, with mouse and keyboard control over WebRTC.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#edf4fc",

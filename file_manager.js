@@ -13,22 +13,22 @@
   const button = (action, title, glyph) => `<button type="button" data-action="${action}" title="${title}" aria-label="${title}" class="fm-icon">${icon(glyph)}</button>`;
   const format = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB`
     : bytes < 1024 ** 3 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-  const labels = { queued: "排队中", sending: "发送中", receiving: "接收中", saving: "正在保存", completed: "已完成", failed: "失败", cancelled: "已取消" };
+  const labels = { queued: "Queued", sending: "Sending", receiving: "Receiving", saving: "Saving", completed: "Completed", failed: "Failed", cancelled: "Cancelled" };
   const running = item => ["queued", "sending", "receiving", "saving"].includes(item.status);
-  const direction = item => item.direction === "receive" ? "接收" : "发送";
+  const direction = item => item.direction === "receive" ? "Receive" : "Send";
   const el = (tag, className, content) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (content !== undefined) node.textContent = content;
     return node;
   };
-  const paneHTML = (side, title) => `<section class="fm-pane" data-side="${side}" aria-label="${title}文件目录">
-    <div class="fm-pane-heading"><strong>${title}</strong><span class="fm-location"></span><label class="fm-search">${icon("search")}<input type="search" placeholder="筛选名称" aria-label="筛选${title}文件"></label></div>
-    <div class="fm-pathbar">${button("up", "上级目录", "up")}<input class="fm-path" aria-label="${title}路径" spellcheck="false">${button("tree", "浏览目录", "folder")}</div>
-    <div class="fm-columns" role="row"><label class="fm-check"><input type="checkbox" aria-label="全选${title}文件"></label><button type="button" data-sort="name">名称 <span></span></button><button type="button" data-sort="modified">修改日期 <span></span></button><button type="button" data-sort="size">大小 <span></span></button></div>
-    <div class="fm-viewport" tabindex="0" role="grid" aria-label="${title}文件列表" aria-multiselectable="true"><div class="fm-rows"></div></div>
+  const paneHTML = (side, title) => `<section class="fm-pane" data-side="${side}" aria-label="${title} folders">
+    <div class="fm-pane-heading"><strong>${title}</strong><span class="fm-location"></span><label class="fm-search">${icon("search")}<input type="search" placeholder="Filter by name" aria-label="Filter ${title} files"></label></div>
+    <div class="fm-pathbar">${button("up", "Parent folder", "up")}<input class="fm-path" aria-label="${title} path" spellcheck="false">${button("tree", "Browse folders", "folder")}</div>
+    <div class="fm-columns" role="row"><label class="fm-check"><input type="checkbox" aria-label="Select all ${title} files"></label><button type="button" data-sort="name">Name <span></span></button><button type="button" data-sort="modified">Date modified <span></span></button><button type="button" data-sort="size">Size <span></span></button></div>
+    <div class="fm-viewport" tabindex="0" role="grid" aria-label="${title} file list" aria-multiselectable="true"><div class="fm-rows"></div></div>
     <div class="fm-pane-status" role="status"></div><div class="fm-pane-empty" hidden></div>
-    <div class="fm-pane-footer"><span class="fm-count">0 项</span><select class="fm-sort-select" aria-label="${title}排序"><option value="name:asc">名称↑</option><option value="name:desc">名称↓</option><option value="modified:desc">日期↓</option><option value="modified:asc">日期↑</option><option value="size:desc">大小↓</option><option value="size:asc">大小↑</option></select><label><input type="checkbox" class="fm-hidden">隐藏文件</label></div>
+    <div class="fm-pane-footer"><span class="fm-count">0 items</span><select class="fm-sort-select" aria-label="${title} sort order"><option value="name:asc">Name↑</option><option value="name:desc">Name↓</option><option value="modified:desc">Date↓</option><option value="modified:asc">Date↑</option><option value="size:desc">Size↓</option><option value="size:asc">Size↑</option></select><label><input type="checkbox" class="fm-hidden">Hidden files</label></div>
     <div class="fm-tree" hidden></div>
   </section>`;
 
@@ -38,11 +38,11 @@
       this.dialog.id = "file-manager";
       this.dialog.tabIndex = -1;
       this.dialog.setAttribute("aria-labelledby", "fm-title");
-      this.dialog.innerHTML = `<header class="fm-titlebar"><h2 id="fm-title">文件传输</h2><span class="fm-peer"></span><button type="button" data-action="refresh" class="fm-refresh">${icon("refresh")}刷新目录</button>${button("close", "关闭文件传输", "close")}</header>
-        <div class="fm-body"><div class="fm-panes">${paneHTML("local", "本机")}${paneHTML("remote", "远端")}</div>
-        <footer class="fm-transfer"><div class="fm-actions"><div class="fm-guidance"><span class="fm-hint">双击打开目录，拖到另一侧发送</span><span class="fm-feedback" role="status" aria-live="polite"></span></div><button type="button" class="fm-send" disabled>发送到远端</button></div>
-        <div class="fm-tasks-heading"><button type="button" class="fm-tasks-toggle" aria-expanded="false">传输任务 · 暂无任务</button><button type="button" class="fm-clear" disabled>清除已完成</button></div><div class="fm-tasks" hidden></div></footer></div>
-        <div class="fm-context" role="menu" hidden><button type="button" role="menuitem">打开目录</button></div><input class="fm-file-picker" type="file" multiple hidden><input class="fm-folder-picker" type="file" webkitdirectory multiple hidden>`;
+      this.dialog.innerHTML = `<header class="fm-titlebar"><h2 id="fm-title">File transfer</h2><span class="fm-peer"></span><button type="button" data-action="refresh" class="fm-refresh">${icon("refresh")}Refresh</button>${button("close", "Close file transfer", "close")}</header>
+        <div class="fm-body"><div class="fm-panes">${paneHTML("local", "This computer")}${paneHTML("remote", "Remote")}</div>
+        <footer class="fm-transfer"><div class="fm-actions"><div class="fm-guidance"><span class="fm-hint">Double-click to open a folder; drag to the other side to send</span><span class="fm-feedback" role="status" aria-live="polite"></span></div><button type="button" class="fm-send" disabled>Send to remote</button></div>
+        <div class="fm-tasks-heading"><button type="button" class="fm-tasks-toggle" aria-expanded="false">Transfers · No transfers</button><button type="button" class="fm-clear" disabled>Clear completed</button></div><div class="fm-tasks" hidden></div></footer></div>
+        <div class="fm-context" role="menu" hidden><button type="button" role="menuitem">Open folder</button></div><input class="fm-file-picker" type="file" multiple hidden><input class="fm-folder-picker" type="file" webkitdirectory multiple hidden>`;
       document.body.append(this.dialog);
       this.panes = {};
       for (const side of ["local", "remote"]) {
@@ -129,7 +129,7 @@
         }
         return;
       }
-      this.query(".fm-peer").textContent = browser.name === "远端" ? "" : browser.name;
+      this.query(".fm-peer").textContent = browser.name === "Remote" ? "" : browser.name;
       this.panes.remote.node.querySelector(".fm-location").textContent = "";
       this.panes.local.node.querySelector(".fm-location").textContent = browser.local?.name || "";
       if (this.dialog.open && browser.ready && browser.supported && !this.panes.remote.loaded && !this.panes.remote.busy)
@@ -143,7 +143,7 @@
       const node = this.query(".fm-feedback"); node.textContent = message; node.classList.toggle("fm-error", error);
       if (!error) this.feedbackTimer = setTimeout(() => { node.textContent = ""; }, 3500);
     }
-    report(error) { if (error?.name !== "AbortError") this.feedback(this.browser, error.message || "操作失败，请重试。", true); }
+    report(error) { if (error?.name !== "AbortError") this.feedback(this.browser, error.message || "The action failed. Please try again.", true); }
     async choose(folder = true) {
       const browser = this.browser;
       if (!browser || browser.closed) return;
@@ -164,12 +164,12 @@
       if (!browser || browser.closed || (pane.side === "remote" && (!browser.supported || !browser.ready))) return;
       const ticket = ++pane.ticket;
       const current = () => this.browser === browser && !browser.closed && pane.ticket === ticket;
-      pane.busy = true; pane.error = ""; pane.progress = "正在读取目录…";
+      pane.busy = true; pane.error = ""; pane.progress = "Reading folder…";
       this.clearDrag(); this.dismissTrees(); this.renderPane(pane); this.renderActions();
       try {
         const result = pane.side === "local" ? await browser.local.list(path, current)
           : await browser.listRemote(path, current, (count, total) => {
-            if (current()) { pane.progress = `正在读取 ${count}${total ? ` / ${total}` : ""} 项…`; this.renderPane(pane); }
+            if (current()) { pane.progress = `Reading ${count}${total ? ` / ${total}` : ""}  items…`; this.renderPane(pane); }
           });
         if (!current()) return;
         pane.entries = result.entries.map(entry => ({ ...entry, path: entry.path || window.CrossDeskFileBrowser.join(result.path, entry.name) }));
@@ -237,23 +237,23 @@
       pane.node.querySelector('[data-action="up"]').disabled = pane.busy || !pane.parent || pane.parent === pane.path;
       pane.node.querySelector('[data-action="tree"]').disabled = pane.busy || unavailable;
       pane.node.querySelector(".fm-path").disabled = pane.busy || unavailable || needsLocal;
-      pane.node.querySelector(".fm-path").placeholder = needsLocal ? "选择本机目录" : unavailable ? "远端默认接收目录" : "输入路径，按 Enter 打开";
+      pane.node.querySelector(".fm-path").placeholder = needsLocal ? "Select a folder on this computer" : unavailable ? "Default receive folder on the remote" : "Type a path and press Enter to open it";
       empty.hidden = !(needsLocal || unavailable || (!pane.busy && !pane.error && !pane.visible.length));
       const emptyKey = `${needsLocal}:${unavailable}:${browser.supported}:${pane.entries.length}:${empty.hidden}`;
       if (emptyKey !== pane.emptyKey) {
       pane.emptyKey = emptyKey; empty.replaceChildren();
       if (!empty.hidden) {
-        const heading = needsLocal ? "选择要浏览的本机目录" : unavailable ? browser.supported === null ? "等待远端目录能力…" : "远端使用默认接收目录"
-          : pane.entries.length ? "没有匹配的文件" : "此目录为空";
+        const heading = needsLocal ? "Select the folder on this computer to browse" : unavailable ? browser.supported === null ? "Checking whether the remote supports folder browsing…" : "The remote uses its default receive folder"
+          : pane.entries.length ? "No matching files" : "This folder is empty";
         empty.append(el("strong", "", heading));
         if (needsLocal) {
-          empty.append(el("p", "", typeof window.showDirectoryPicker === "function" ? "授权后可浏览、发送并接收文件夹" : "选择文件或文件夹发送，接收文件保存到浏览器下载目录"));
-          const actions = el("div", "fm-empty-actions"), directory = el("button", "", "选择目录"), files = el("button", "", "选择文件");
+          empty.append(el("p", "", typeof window.showDirectoryPicker === "function" ? "After you grant access, folders can be browsed, sent and received" : "Select files or folders to send; received files are saved to the browser download folder"));
+          const actions = el("div", "fm-empty-actions"), directory = el("button", "", "Select folder"), files = el("button", "", "Select files");
           directory.onclick = () => void this.choose(); files.onclick = () => void this.choose(false);
           actions.append(directory, files); empty.append(actions);
-        } else if (unavailable && browser.supported === false) empty.append(el("p", "", "仍可发送文件；更新客户端后可浏览远端目录"));
+        } else if (unavailable && browser.supported === false) empty.append(el("p", "", "Files can still be sent; update the remote app to browse its folders"));
         else if (pane.entries.length) {
-          const clear = el("button", "", "清空筛选"); clear.onclick = () => {
+          const clear = el("button", "", "Clear filter"); clear.onclick = () => {
             pane.query = ""; pane.node.querySelector("input[type=search]").value = ""; this.filter(pane); this.renderPane(pane);
           }; empty.append(clear);
         }
@@ -265,11 +265,11 @@
       all.checked = selectable.length > 0 && visibleSelected === selectable.length;
       all.indeterminate = visibleSelected > 0 && visibleSelected < selectable.length;
       all.disabled = !selectable.length || pane.busy;
-      pane.node.querySelector(".fm-count").textContent = `${pane.visible.length} 项${pane.selected.size ? ` · 已选 ${pane.selected.size} 项` : ""}`;
+      pane.node.querySelector(".fm-count").textContent = `${pane.visible.length} items${pane.selected.size ? ` · Selected ${pane.selected.size} items` : ""}`;
       pane.node.querySelector(".fm-sort-select").value = `${pane.sort}:${pane.descending ? "desc" : "asc"}`;
       for (const header of pane.node.querySelectorAll("[data-sort]")) {
         header.querySelector("span").textContent = header.dataset.sort === pane.sort ? pane.descending ? "⌄" : "⌃" : "";
-        header.setAttribute("aria-label", `${header.textContent.trim()}，点击排序`);
+        header.setAttribute("aria-label", `${header.textContent.trim()}, click to sort`);
       }
       this.paint(pane);
     }
@@ -296,10 +296,10 @@
         row.style.top = `${i * height}px`; row.dataset.index = i; row.tabIndex = 0; row.draggable = !entry.link;
         row.setAttribute("role", "row"); row.setAttribute("aria-rowindex", String(i + 1));
         row.setAttribute("aria-selected", String(pane.selected.has(entry.path))); row.classList.toggle("selected", pane.selected.has(entry.path));
-        check.type = "checkbox"; check.disabled = !!entry.link; check.tabIndex = -1; check.checked = pane.selected.has(entry.path); check.setAttribute("aria-label", `选择 ${entry.name}`);
+        check.type = "checkbox"; check.disabled = !!entry.link; check.tabIndex = -1; check.checked = pane.selected.has(entry.path); check.setAttribute("aria-label", `Select ${entry.name}`);
         const checkCell = el("label", "fm-check"); checkCell.append(check);
         glyph.innerHTML = icon(entry.directory ? "folder" : "file"); glyph.classList.toggle("is-folder", entry.directory);
-        name.append(glyph, el("span", "fm-entry-text", entry.name)); name.title = entry.name + (entry.link ? " · 符号链接" : "");
+        name.append(glyph, el("span", "fm-entry-text", entry.name)); name.title = entry.name + (entry.link ? " · symbolic link" : "");
         const date = el("span", "fm-date", typeof entry.modified === "string" ? entry.modified.slice(0, 10).replaceAll("-", "/") : "");
         const size = el("span", "fm-size", entry.directory ? "—" : format(entry.size));
         date.title = entry.modified || "";
@@ -411,11 +411,11 @@
         item.getAsFileSystemHandle ? item.getAsFileSystemHandle() : Promise.resolve(null));
       const files = Array.from(data.files || []), browser = this.browser;
       try {
-        if (folderFallback) throw new Error("当前浏览器请通过“选择目录”发送文件夹。");
+        if (folderFallback) throw new Error("In this browser, use Select folder to send a folder.");
         const handles = await Promise.all(requests);
         if (this.browser !== browser || browser.closed) return;
         if (handles.length && handles.every(Boolean)) {
-          const root = { name: "拖入的文件", kind: "directory", async *values() { yield* handles; },
+          const root = { name: "Dropped files", kind: "directory", async *values() { yield* handles; },
             async getDirectoryHandle(name) { const h = handles.find(h => h.name === name && h.kind === "directory"); if (!h) throw new DOMException("Not found", "NotFoundError"); return h; },
             async getFileHandle(name) { const h = handles.find(h => h.name === name && h.kind === "file"); if (!h) throw new DOMException("Not found", "NotFoundError"); return h; } };
           const local = new window.CrossDeskLocalDirectory(root);
@@ -437,15 +437,15 @@
       const current = () => this.browser === browser && !browser.closed && pane.treeToken === token && !popup.hidden;
       popup.replaceChildren(); popup.hidden = false;
       const toolbar = el("div", "fm-tree-toolbar"); popup.append(toolbar);
-      const home = el("button", "", pane.side === "local" ? "根目录" : "主目录");
+      const home = el("button", "", pane.side === "local" ? "Root folder" : "Home folder");
       home.onclick = () => void this.load(pane, pane.side === "local" ? browser.local.base : ""); toolbar.append(home);
-      const change = el("button", "", pane.side === "local" ? "更换目录" : "磁盘");
+      const change = el("button", "", pane.side === "local" ? "Change folder" : "Disk");
       change.onclick = () => pane.side === "local" ? void this.choose() : void this.load(pane, "@roots"); toolbar.append(change);
-      if (pane.side === "local") { const files = el("button", "", "选择文件"); files.onclick = () => void this.choose(false); toolbar.append(files); }
+      if (pane.side === "local") { const files = el("button", "", "Select files"); files.onclick = () => void this.choose(false); toolbar.append(files); }
       const tree = el("div", "fm-tree-list"); popup.append(tree);
       const add = (entry, container, depth) => {
         const row = el("div", "fm-tree-row"), toggle = el("button", "", "›"), open = el("button", "", entry.name), children = el("div");
-        row.style.paddingLeft = `${Math.min(depth, 8) * 12}px`; toggle.setAttribute("aria-label", `展开 ${entry.name}`); toggle.setAttribute("aria-expanded", "false");
+        row.style.paddingLeft = `${Math.min(depth, 8) * 12}px`; toggle.setAttribute("aria-label", `Expand ${entry.name}`); toggle.setAttribute("aria-expanded", "false");
         open.onclick = () => void this.load(pane, entry.path);
         toggle.onclick = async () => {
           if (children.childNodes.length) { children.hidden = !children.hidden; toggle.textContent = children.hidden ? "›" : "⌄"; toggle.setAttribute("aria-expanded", String(!children.hidden)); return; }
@@ -455,7 +455,7 @@
             if (!current()) return;
             for (const child of listing.entries.filter(e => e.directory && (pane.hidden || !e.name.startsWith("."))))
               add({ ...child, path: child.path || window.CrossDeskFileBrowser.join(listing.path, child.name) }, children, depth + 1);
-            if (!children.childNodes.length) children.append(el("span", "fm-tree-empty", "无子目录"));
+            if (!children.childNodes.length) children.append(el("span", "fm-tree-empty", "No subfolders"));
             toggle.textContent = "⌄"; toggle.setAttribute("aria-expanded", "true");
           } catch (error) { if (current()) this.report(error); }
           finally { toggle.disabled = false; }
@@ -463,17 +463,17 @@
         row.append(toggle, open); container.append(row, children);
       };
       for (const entry of pane.visible.filter(entry => entry.directory)) add(entry, tree, 0);
-      if (!tree.childNodes.length) tree.append(el("span", "fm-tree-empty", "当前目录没有子目录"));
+      if (!tree.childNodes.length) tree.append(el("span", "fm-tree-empty", "This folder has no subfolders"));
     }
     renderActions() {
       const browser = this.browser, source = this.panes[this.source], target = this.panes[this.source === "local" ? "remote" : "local"];
       if (!browser) return;
-      const send = this.query(".fm-send"); send.textContent = this.source === "local" ? "发送到远端" : "发送到本机";
+      const send = this.query(".fm-send"); send.textContent = this.source === "local" ? "Send to remote" : "Send to this computer";
       const pathPending = Object.values(this.panes).some(pane => pane.loaded && !pane.error && pane.node.querySelector(".fm-path").value !== (pane.side === "local" ? browser.local?.display(pane.path) : pane.path));
       send.disabled = !browser.ready || !source.selected.size || source.busy || target.busy || !!source.error || !!target.error || this.preparing || browser.uploading || pathPending ||
         (this.source === "remote" && !browser.supported) || (this.source === "local" && browser.supported && (!target.loaded || target.path === "@roots"));
-      this.query(".fm-hint").textContent = !browser.files.ready ? browser.files.state === "unsupported" ? "远端暂不支持文件传输，请更新客户端" : "等待文件通道连接…"
-        : this.preparing || browser.uploading ? "正在准备传输…" : source.selected.size ? `已选 ${source.selected.size} 项 · ${this.source === "local" ? "发送到远端当前目录" : browser.local?.handle ? "发送到本机当前目录" : "保存到浏览器下载目录"}` : "双击打开目录，拖到另一侧发送";
+      this.query(".fm-hint").textContent = !browser.files.ready ? browser.files.state === "unsupported" ? "The remote does not support file transfer yet. Please update its app" : "Waiting for the file channel…"
+        : this.preparing || browser.uploading ? "Preparing transfer…" : source.selected.size ? `Selected ${source.selected.size} items · ${this.source === "local" ? "Send to the current remote folder" : browser.local?.handle ? "Send to the current folder on this computer" : "Save to the browser download folder"}` : "Double-click to open a folder; drag to the other side to send";
     }
     async send() {
       this.renderActions(); if (this.query(".fm-send").disabled) return;
@@ -493,7 +493,7 @@
       if (this.expanded === undefined && items.length) this.expanded = true;
       const busy = items.filter(running).length, list = this.query(".fm-tasks");
       const toggle = this.query(".fm-tasks-toggle");
-      toggle.textContent = `${this.expanded ? "⌄" : "›"} 传输任务 · ${items.length ? `${items.length} 项${busy ? `，${busy} 项进行中` : ""}` : "暂无任务"}`;
+      toggle.textContent = `${this.expanded ? "⌄" : "›"} Transfers · ${items.length ? `${items.length} items${busy ? `, ${busy} in progress` : ""}` : "No transfers"}`;
       toggle.setAttribute("aria-expanded", String(!!this.expanded)); list.hidden = !this.expanded;
       this.query(".fm-clear").disabled = !items.some(item => !running(item));
       if (!this.expanded) return;
@@ -504,13 +504,13 @@
           const item = items[Number(row.dataset.index)];
           row.querySelector("progress").value = item.status === "completed" ? 1 : item.total ? item.bytes / item.total : 0;
           const status = row.querySelector(".fm-task-status"); status.textContent = labels[item.status]; status.title = item.detail || ""; status.classList.toggle("fm-error", item.status === "failed");
-          const cancel = row.querySelector("button"); cancel.textContent = running(item) ? "取消" : "×";
-          cancel.setAttribute("aria-label", `${running(item) ? `取消${direction(item)}` : "移除记录"} ${item.name}`);
+          const cancel = row.querySelector("button"); cancel.textContent = running(item) ? "Cancel" : "×";
+          cancel.setAttribute("aria-label", `${running(item) ? `Cancel ${direction(item)}` : "Remove entry"} ${item.name}`);
         }
         return;
       }
       this.taskKey = key; this.taskBrowser = this.browser; list.replaceChildren();
-      if (!items.length) list.append(el("p", "fm-no-tasks", "暂无传输任务"));
+      if (!items.length) list.append(el("p", "fm-no-tasks", "No transfers"));
       // Virtualize long queues as well as directory lists.
       const height = 40, start = Math.max(0, Math.floor(scroll / height) - 2), end = Math.min(items.length, start + 12);
       const content = el("div", "fm-task-rows"); content.style.height = `${items.length * height}px`; list.append(content);
@@ -519,10 +519,10 @@
         row.style.top = `${i * height}px`; row.dataset.index = i; name.title = item.name;
         const identity = el("div", "fm-task-identity"); identity.append(el("span", "fm-task-direction", direction(item)), name, size);
         const progress = el("progress"); progress.max = 1; progress.value = item.status === "completed" ? 1 : item.total ? item.bytes / item.total : 0;
-        progress.setAttribute("aria-label", `${item.name} ${direction(item)}进度`);
+        progress.setAttribute("aria-label", `${item.name} ${direction(item)} progress`);
         const status = el("span", "fm-task-status", labels[item.status] || item.status); status.title = item.detail || ""; status.classList.toggle("fm-error", item.status === "failed");
-        const cancel = el("button", "fm-task-cancel", running(item) ? "取消" : "×");
-        cancel.setAttribute("aria-label", `${running(item) ? `取消${direction(item)}` : "移除记录"} ${item.name}`);
+        const cancel = el("button", "fm-task-cancel", running(item) ? "Cancel" : "×");
+        cancel.setAttribute("aria-label", `${running(item) ? `Cancel ${direction(item)}` : "Remove entry"} ${item.name}`);
         cancel.onclick = () => running(item) ? this.browser.files.cancel(item) : this.browser.files.remove(item);
         row.append(identity, progress, status, cancel); content.append(row);
       }

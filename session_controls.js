@@ -11,8 +11,8 @@
   const shield = byId("session-menu-shield");
   if (!orb || !panel || !shield || !control || !session) return;
   const clamp = (n, min, max) => Math.max(min, Math.min(n, Math.max(min, max)));
-  const pageTitles = { main: "远程控制", video: "画面设置", network: "网络状态",
-    display: "显示器", files: "文件传输", clipboard: "剪贴板", disconnect: "断开连接" };
+  const pageTitles = { main: "Remote control", video: "Picture settings", network: "Network status",
+    display: "Display", files: "File transfer", clipboard: "Clipboard", disconnect: "Disconnect" };
 
   function readMousePreference(name, fallback) {
     try {
@@ -206,10 +206,10 @@
       }
       mouse.style.display = visible ? "flex" : "none";
       if (!this.active) control.virtualMouse.layout(null);
-      byId("session-mouse-label").textContent = this.mouseVisible ? "收起鼠标" : "虚拟鼠标";
+      byId("session-mouse-label").textContent = this.mouseVisible ? "Hide mouse" : "Virtual mouse";
       byId("session-mouse").setAttribute("aria-pressed", String(this.mouseVisible));
       byId("session-fixed-pointer").setAttribute("aria-pressed", String(control.virtualMouse.fixedPointer));
-      byId("session-mouse-mode-label").textContent = control.state.mobileControlMode === "relative" ? "相对鼠标" : "绝对鼠标";
+      byId("session-mouse-mode-label").textContent = control.state.mobileControlMode === "relative" ? "Relative mouse" : "Absolute mouse";
       this.layout();
     }
 
@@ -218,14 +218,14 @@
       const state = byId("clipboard-state");
       state.hidden = !!ready;
       state.textContent = ready ? "" : clipboard?.state === "unsupported"
-        ? "被控端不支持剪贴板同步，仍可正常远控" : clipboard?.closed ? "连接已断开" : "正在连接…";
+        ? "The remote device does not support clipboard sync. Remote control still works" : clipboard?.closed ? "Disconnected" : "Connecting…";
       byId("clipboard-automatic").disabled = !ready;
       byId("clipboard-automatic").setAttribute("aria-checked", String(!!ready && !!clipboard?.automatic));
       byId("clipboard-permissions").hidden = !ready;
       byId("clipboard-permissions").textContent = !ready ? "" : clipboard?.automatic
         ? (!clipboard.readGranted || !clipboard.writeGranted)
-          ? "权限受限，可手动发送或复制" : "在此页面自动同步复制的文本"
-        : "开启后，在此页面同步复制的文本";
+          ? "Permission is limited. You can send or copy manually" : "Automatically sync text copied on this page"
+        : "When on, text copied on this page is synced";
       byId("clipboard-send-local").disabled = !ready || !!clipboard.pending;
       byId("clipboard-send-text").disabled = !ready || !!clipboard.pending;
       byId("clipboard-copy-remote").disabled = !ready || !clipboard.remoteText;
@@ -258,8 +258,8 @@
       });
       const failed = ["failed", "rejected", "timeout"].includes(state?.status);
       byId("video-settings-feedback").textContent = !state?.supported
-        ? "连接建立后可调整，需被控端支持。"
-        : failed ? "调整失败，请重试。" : state.status === "pending" ? "正在应用…" : "";
+        ? "Can be changed once connected, if the remote device supports it."
+        : failed ? "The change failed. Please try again." : state.status === "pending" ? "Applying…" : "";
       byId("video-settings-retry").hidden = !failed || !state?.supported;
       this.layout();
     }
@@ -282,14 +282,14 @@
           for (const mode of modes) {
             const option = document.createElement("option");
             option.value = `${mode.width}x${mode.height}`;
-            option.textContent = label(mode) + (mode.width === display.width && mode.height === display.height ? "（当前）" : "");
+            option.textContent = label(mode) + (mode.width === display.width && mode.height === display.height ? " (current)" : "");
             option.disabled = !display.modes.some(value => value.width === mode.width && value.height === mode.height);
             select.appendChild(option);
           }
           select.value = `${display.width}x${display.height}`;
         } else {
           const option = document.createElement("option");
-          option.textContent = resolutions?.state.status === "waiting" || !resolutions ? "等待被控端信息…" : "设备不支持";
+          option.textContent = resolutions?.state.status === "waiting" || !resolutions ? "Waiting for information from the remote device…" : "Not supported by the device";
           option.value = ""; select.appendChild(option);
         }
       }
@@ -297,11 +297,11 @@
       select.disabled = control.viewOnly || !this.connected || !resolutions?.ready || !display?.modes.length || resolutions.pending;
       select.setAttribute("aria-busy", String(!!resolutions?.pending));
       const status = resolutions?.state.status;
-      byId("display-resolution-feedback").textContent = !resolutions?.ready ? "连接建立后可调整。"
-        : resolutions.pending ? "等待电脑端确认…"
-        : ["failed", "timeout"].includes(status) ? "调整失败，请重新选择分辨率重试。"
-        : !display || !display.modes.length ? "被控端未提供此显示器的可用分辨率。"
-        : resolutions.state.storageFailed ? "分辨率已生效，但浏览器未能保存此设置。" : "";
+      byId("display-resolution-feedback").textContent = !resolutions?.ready ? "Can be changed once connected."
+        : resolutions.pending ? "Waiting for the computer to confirm…"
+        : ["failed", "timeout"].includes(status) ? "The change failed. Choose the resolution again to retry."
+        : !display || !display.modes.length ? "The remote device did not provide resolutions for this display."
+        : resolutions.state.storageFailed ? "The resolution was applied, but the browser could not save this setting." : "";
       this.layout();
     }
 
@@ -315,8 +315,8 @@
         loss: stats?.packets > 0 ? `${(stats.lost / stats.packets * 100).toFixed(1)}%` : "—",
         rtt: finite(stats?.rtt_ms, " ms"), buffer: finite(stats?.jitter_ms, " ms"),
         decode: finite(stats?.decode_ms, " ms"),
-        route: stats?.route === "relay" ? `中继${stats.protocol ? " / " + stats.protocol.toUpperCase() : ""}`
-          : stats?.route === "direct" ? "直连" : "—",
+        route: stats?.route === "relay" ? `Relay${stats.protocol ? " / " + stats.protocol.toUpperCase() : ""}`
+          : stats?.route === "direct" ? "Direct" : "—",
       };
       for (const [key, value] of Object.entries(values)) byId(`network-${key}`).textContent = value;
       this.layout();
@@ -324,9 +324,9 @@
 
     renderFiles(files) {
       const busy = (files?.items || []).filter(item => ["queued", "sending", "receiving", "saving"].includes(item.status)).length;
-      byId("session-files-label").textContent = busy ? `文件传输 (${busy})` : "文件传输";
+      byId("session-files-label").textContent = busy ? `File transfer (${busy})` : "File transfer";
       orb.classList.remove("has-file-updates");
-      orb.setAttribute("aria-label", "远程控制菜单");
+      orb.setAttribute("aria-label", "Remote control menu");
       if (panel.hidden || this.page !== "files") {
         this.fileRows.clear();
         byId("file-transfer-list").replaceChildren();
@@ -339,17 +339,17 @@
       const format = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024
         ? `${(bytes / 1024).toFixed(1)} KiB` : bytes < 1024 * 1024 * 1024
         ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB` : `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GiB`;
-      const labels = { queued: "排队中", sending: "发送中", receiving: "接收中", saving: "正在保存",
-        completed: "已完成", cancelled: "已取消", failed: "失败" };
+      const labels = { queued: "Queued", sending: "Sending", receiving: "Receiving", saving: "Saving",
+        completed: "Completed", cancelled: "Cancelled", failed: "Failed" };
       const items = files?.items || [], list = byId("file-transfer-list");
       byId("file-transfer-select").disabled = !files?.ready;
       byId("file-transfer-storage").textContent = !files || files.canWriteFiles
-        ? "接收文件边传输边保存到浏览器下载目录。保存位置沿用浏览器设置。"
-        : "当前页面无法流式接收，请使用支持 Service Worker 的浏览器，通过 HTTPS 或 localhost 打开；仍可发送文件。";
+        ? "Received files are saved to the browser download folder as they arrive. The location follows the browser settings."
+        : "This page cannot stream received files. Use a browser that supports Service Worker, opened over HTTPS or localhost; files can still be sent.";
       byId("file-transfer-status").hidden = !!files?.ready;
       byId("file-transfer-status").textContent = files?.ready ? ""
-        : files?.state === "unsupported" ? "被控端暂不支持与 Web 控制端传输文件，请升级被控端客户端。"
-        : files?.state === "closed" ? "文件通道已断开，请重新连接。" : "等待文件通道连接…";
+        : files?.state === "unsupported" ? "The remote device does not support file transfer with the web client yet. Please update the app on the remote device."
+        : files?.state === "closed" ? "The file channel was lost. Please reconnect." : "Waiting for the file channel…";
       byId("file-transfer-feedback").textContent = files?.error || "";
       byId("file-transfer-empty").hidden = items.length > 0;
       for (const [item, row] of this.fileRows) if (!items.includes(item)) {
@@ -368,17 +368,17 @@
           name.title = item.name;
           const progress = document.createElement("progress");
           progress.max = 1;
-          progress.setAttribute("aria-label", `${item.name} 传输进度`);
+          progress.setAttribute("aria-label", `${item.name} transfer progress`);
           const actions = document.createElement("div");
           actions.className = "file-transfer-actions";
           const cancel = document.createElement("button"), remove = document.createElement("button");
           cancel.type = remove.type = "button";
-          cancel.textContent = "取消";
-          cancel.setAttribute("aria-label", `取消${item.direction === "send" ? "发送" : "接收"} ${item.name}`);
+          cancel.textContent = "Cancel";
+          cancel.setAttribute("aria-label", `Cancel${item.direction === "send" ? "Send" : "Receive"} ${item.name}`);
           remove.className = "file-transfer-remove";
           remove.textContent = "×";
-          remove.setAttribute("aria-label", `移除记录 ${item.name}`);
-          remove.title = "移除";
+          remove.setAttribute("aria-label", `Remove entry ${item.name}`);
+          remove.title = "Remove";
           cancel.addEventListener("click", () => files.cancel(item));
           remove.addEventListener("click", () => files.remove(item));
           header.append(name, remove);
@@ -389,7 +389,7 @@
           this.fileRows.set(item, row);
         }
         const running = ["queued", "sending", "receiving", "saving"].includes(item.status);
-        row.detail.textContent = `${item.direction === "send" ? "发送" : "接收"} · ${labels[item.status]} · ${format(item.bytes)} / ${format(item.total)}${item.detail ? " · " + item.detail : ""}`;
+        row.detail.textContent = `${item.direction === "send" ? "Send" : "Receive"} · ${labels[item.status]} · ${format(item.bytes)} / ${format(item.total)}${item.detail ? " · " + item.detail : ""}`;
         row.progress.value = item.status === "completed" ? 1 : item.total ? item.bytes / item.total : 0;
         row.actions.hidden = !running;
         row.cancel.hidden = !running;
@@ -496,7 +496,7 @@
         if (!clipboard?.ready) return;
         try {
           await clipboard.sendText(byId("clipboard-local").value);
-          clipboard.feedback("已发送到远端", { transient: true });
+          clipboard.feedback("Sent to remote", { transient: true });
         } catch (error) { clipboard.feedback(error.message); }
       });
       byId("file-transfer-select").addEventListener("click", () => {

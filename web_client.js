@@ -121,7 +121,7 @@ const MAX_PENDING_ICE_CANDIDATES = 256;
 const ICE_CANDIDATE_TTL_MS = 30000;
 const CONNECT_BUTTON_DEFAULT_TEXT = elements.connectBtn
   ? elements.connectBtn.textContent
-  : "连接";
+  : "Connect";
 let trackIndex = 0; // Track index for display_id (0, 1, 2, ...)
 const trackMap = new Map(); // Map<index, track> - stores tracks by their display_id index
 
@@ -534,7 +534,7 @@ class BrowserQosSession {
     if (!connected) return;
     if (elements.connectingOverlay) elements.connectingOverlay.style.display = this.awaitingStream ? "flex" : "none";
     if (this.awaitingStream && elements.connectingMessageText) {
-      elements.connectingMessageText.textContent = this.frameTimedOut ? "仍未收到远端画面，可以重新连接" : "等待远端画面...";
+      elements.connectingMessageText.textContent = this.frameTimedOut ? "Still no picture from the remote. You can reconnect" : "Waiting for the remote picture...";
     }
   }
 
@@ -665,11 +665,11 @@ class BrowserQosSession {
       if (label) {
         label.hidden = false;
         const routeLabel = route === "relay"
-          ? `中继${relayProtocol ? "/" + relayProtocol.toUpperCase() : ""}`
-          : route === "direct" ? "直连" : "路径待确认";
+          ? `Relay${relayProtocol ? "/" + relayProtocol.toUpperCase() : ""}`
+          : route === "direct" ? "Direct" : "Path to be confirmed";
         label.textContent = `${width && height ? `${width}×${height} · ` : ""}${Math.round(fps)} fps · ${rttMs} ms · ${routeLabel}`;
-        label.title = `画面缓冲 ${Math.round(jitterMs)} ms，解码 ${Math.round(decodeMs)} ms，` +
-          `接收 ${(receivedBps / 1000000).toFixed(2)} Mbps，丢包 ${(packets ? lost / packets * 100 : 0).toFixed(1)}%`;
+        label.title = `Picture buffer ${Math.round(jitterMs)} ms, decode ${Math.round(decodeMs)} ms, ` +
+          `Receive ${(receivedBps / 1000000).toFixed(2)} Mbps, loss ${(packets ? lost / packets * 100 : 0).toFixed(1)}%`;
       }
       window.CrossDeskSessionControls?.renderNetwork(diagnostics);
     } catch (err) {
@@ -736,12 +736,12 @@ function updateAudioToggleState() {
 
   const isPlaying = !elements.audio.paused && !elements.audio.muted;
   elements.audioToggleBtn.classList.toggle("audio-is-playing", isPlaying);
-  const actionLabel = isPlaying ? "声音" : "静音";
+  const actionLabel = isPlaying ? "Sound" : "Mute";
   const label = document.getElementById("audio-toggle-label");
   if (label) label.textContent = actionLabel;
   elements.audioToggleBtn.setAttribute(
     "aria-label",
-    isPlaying ? "静音" : "播放音频"
+    isPlaying ? "Mute" : "Play audio"
   );
   elements.audioToggleBtn.setAttribute(
     "aria-pressed",
@@ -931,9 +931,9 @@ function validateConnectionForm(showFeedback = true) {
 
   if (showFeedback) {
     if (!hasTransmissionId) {
-      setConnectionFeedback("请输入远程设备 ID", "error");
+      setConnectionFeedback("Please enter the remote device ID", "error");
     } else if (!hasValidPassword) {
-      setConnectionFeedback("请输入 6 位密码", "error");
+      setConnectionFeedback("Please enter the 6-character password", "error");
     }
   }
 
@@ -961,7 +961,7 @@ function showConnectInitializingHint() {
   if (connectHintTimer) {
     clearTimeout(connectHintTimer);
   }
-  elements.connectBtn.textContent = "初始化中...";
+  elements.connectBtn.textContent = "Initialising...";
   elements.connectBtn.disabled = true;
   connectHintTimer = setTimeout(() => {
     connectHintTimer = null;
@@ -975,13 +975,13 @@ function setSignalingConnectionState(nextState) {
   updateConnectAvailability();
 
   if (nextState === SignalingConnectionState.connecting) {
-    setConnectionFeedback("正在连接服务器...", "info");
+    setConnectionFeedback("Connecting to the server...", "info");
   } else if (nextState === SignalingConnectionState.reconnecting) {
-    setConnectionFeedback("服务器连接中断，正在重连...", "info");
+    setConnectionFeedback("The connection to the server was lost. Reconnecting...", "info");
   } else if (nextState === SignalingConnectionState.disconnected) {
-    setConnectionFeedback("无法连接服务器，请重试", "error");
+    setConnectionFeedback("Cannot reach the server. Please try again", "error");
   } else if (!isLoggedIn) {
-    setConnectionFeedback("正在初始化连接...", "info");
+    setConnectionFeedback("Initialising the connection...", "info");
   }
 
   if (elements.retrySignalingBtn) {
@@ -1130,7 +1130,7 @@ function startConnectionTimeout() {
   clearConnectionTimeout();
   connectionTimeoutTimer = setTimeout(() => {
     connectionTimeoutTimer = null;
-    failConnection("连接超时，请检查远程设备状态后重试");
+    failConnection("Connection timed out. Check the remote device and try again");
   }, CONNECTION_TIMEOUT_MS);
 }
 
@@ -1149,7 +1149,7 @@ function startIceDisconnectedTimeout(peer) {
       pc === peer &&
       peer.iceConnectionState === "disconnected"
     ) {
-      failConnection("连接已断开，请检查网络后重试");
+      failConnection("Disconnected. Check the network and try again");
     }
   }, ICE_DISCONNECTED_TIMEOUT_MS);
 }
@@ -1189,13 +1189,13 @@ function handleSignalingMessage(message) {
         if (transient) {
           retryAfterMs = Math.min(900, Math.max(1, Number(message.retry_after) || 1)) * 1000;
           triggerReconnect("login_busy");
-          setConnectionFeedback("服务器繁忙，将自动重试", "info");
+          setConnectionFeedback("The server is busy. Retrying automatically", "info");
         } else {
           loginRejected = true;
           stopHeartbeat();
           websocket?.close();
           setSignalingConnectionState(SignalingConnectionState.disconnected);
-          setConnectionFeedback("信令登录被拒绝，请检查设备凭据后重试", "error");
+          setConnectionFeedback("Sign-in to the server was refused. Check the device credentials and try again", "error");
         }
         break;
       }
@@ -1230,21 +1230,21 @@ function handleSignalingMessage(message) {
       if (!isCurrentSessionMessage(message) || message.request_id !== String(connectionSession.id)) break;
       if (elements.connectingMessageText)
         elements.connectingMessageText.textContent = message.status === "checking"
-          ? "正在确认对端连接…" : "对端已收到请求，正在建立远控…";
+          ? "Confirming the connection to the other side…" : "The other side received the request. Setting up remote control…";
       break;
     case "user_join_transmission":
       if (message.request_id !== undefined && message.request_id !== String(connectionSession?.id)) break;
       // Handle join transmission response
       if (message.status === "failed") {
-        let errorMessage = "连接失败，请稍后重试";
+        let errorMessage = "Connection failed. Please try again later";
         if (message.error_code === "REMOTE_UNRESPONSIVE") {
-          errorMessage = "对端未响应，请确认设备在线后重试";
+          errorMessage = "The other side did not respond. Check the device is online and try again";
         } else if (message.error_code === "CREDENTIAL_SERVICE_BUSY" || message.error_code === "AUTHENTICATION_THROTTLED") {
-          errorMessage = "服务繁忙，请稍后重试";
+          errorMessage = "The service is busy. Please try again later";
         } else if (message.reason === "No such transmission id") {
-          errorMessage = "没有该设备";
+          errorMessage = "No such device";
         } else if (message.reason === "Incorrect password") {
-          errorMessage = "密码错误";
+          errorMessage = "Incorrect password";
         }
         failConnection(errorMessage);
       }
@@ -1253,14 +1253,14 @@ function handleSignalingMessage(message) {
       if (!isConnectionSessionActive) return;
       if (typeof message.sdp !== "string" || message.sdp.length === 0) {
         console.warn("Invalid offer message: missing sdp");
-        failConnection("连接失败，请稍后重试");
+        failConnection("Connection failed. Please try again later");
         break;
       }
       connectionSession.iceConfig = null;
       if (Object.prototype.hasOwnProperty.call(message, "ice")) {
         const config = turnCredentials?.parseIceConfiguration?.(message.ice);
         if (!config) {
-          failConnection("连接配置无效或已过期，请重试");
+          failConnection("The connection settings are invalid or have expired. Please try again");
           break;
         }
         connectionSession.iceConfig = config;
@@ -1269,7 +1269,7 @@ function handleSignalingMessage(message) {
         handleOffer({ type: "offer", sdp: message.sdp }, message.route_generation);
       } catch (err) {
         console.error("Failed to create peer connection", err.name);
-        failConnection("连接失败，请检查连接配置后重试");
+        failConnection("Connection failed. Check the connection settings and try again");
       }
       break;
     case "turn_credentials":
@@ -1346,7 +1346,7 @@ function handleOffer(offer, routeGeneration) {
     trackIndex = 0;
     trackMap.clear();
     if (elements.displaySelect) {
-      elements.displaySelect.innerHTML = '<option value="" selected>候选画面 ID...</option>';
+      elements.displaySelect.innerHTML = '<option value="" selected>Candidate display ID...</option>';
     }
   }
   const peer = createPeerConnection();
@@ -1366,7 +1366,7 @@ function handleOffer(offer, routeGeneration) {
     .catch((err) => {
       if (!isConnectionSessionActive || peer !== pc) return;
       console.error("Failed to handle offer", err);
-      failConnection("连接失败，请稍后重试");
+      failConnection("Connection failed. Please try again later");
     });
 }
 
@@ -1406,14 +1406,14 @@ function createPeerConnection() {
     updateStatusLed(elements.connectedStatusLed, isConnected, false);
     
     if (state === "failed") {
-      failConnection("连接失败，请检查网络后重试");
+      failConnection("Connection failed. Check the network and try again");
       return;
     }
 
     // Give transient disconnections a short recovery window.
     if (state === "disconnected") {
       if (elements.connectingOverlay && elements.connectingMessageText) {
-        elements.connectingMessageText.textContent = "连接已断开，正在恢复...";
+        elements.connectingMessageText.textContent = "Disconnected. Restoring...";
         elements.connectingOverlay.style.display = "flex";
       }
       startIceDisconnectedTimeout(peer);
@@ -1509,7 +1509,7 @@ function createPeerConnection() {
 
     if (!elements.displaySelect) return;
     
-    // Remove placeholder option "候选画面 ID..." when first track arrives
+    // Remove placeholder option "Candidate display ID..." when first track arrives
     if (currentIndex === 0) {
       const placeholderOption = Array.from(elements.displaySelect.options).find(
         (opt) => opt.value === ""
@@ -1748,12 +1748,12 @@ function connect() {
   }
   // Reset connecting message text
   if (elements.connectingMessageText) {
-    elements.connectingMessageText.textContent = "连接中...";
+    elements.connectingMessageText.textContent = "Connecting...";
   }
   verifySignaling();
   if (!sendJoinRequest()) {
     triggerReconnect("join_send_failed");
-    failConnection("服务器连接中断，请稍后重试");
+    failConnection("The connection to the server was lost. Please try again later");
     return;
   }
   startConnectionTimeout();
@@ -1794,7 +1794,7 @@ function disconnect() {
   trackIndex = 0;
   trackMap.clear();
   if (elements.displaySelect) {
-    elements.displaySelect.innerHTML = '<option value="" selected>候选画面 ID...</option>';
+    elements.displaySelect.innerHTML = '<option value="" selected>Candidate display ID...</option>';
   }
   // Reset status LEDs and hide indicator
   updateStatusLed(elements.connectionStatusLed, false, true);
@@ -1964,12 +1964,12 @@ if (elements.transmissionIdInput && elements.transmissionPwdInput) {
   elements.transmissionIdInput.addEventListener("blur", () => {
     if (getNormalizedTransmissionId()) return;
     elements.transmissionIdInput.setAttribute("aria-invalid", "true");
-    setConnectionFeedback("请输入远程设备 ID", "error");
+    setConnectionFeedback("Please enter the remote device ID", "error");
   });
   elements.transmissionPwdInput.addEventListener("blur", () => {
     if (getNormalizedTransmissionPwd().length === 6) return;
     elements.transmissionPwdInput.setAttribute("aria-invalid", "true");
-    setConnectionFeedback("请输入 6 位密码", "error");
+    setConnectionFeedback("Please enter the 6-character password", "error");
   });
 }
 

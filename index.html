@@ -1,20 +1,20 @@
 <!-- index.html -->
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>VendiDesk Web Client - 浏览器远程桌面客户端</title>
+    <title>VendiDesk Web Client - remote desktop in your browser</title>
     <meta
       name="description"
-      content="VendiDesk Web Client 是 VendiDesk 的浏览器远程桌面客户端，可通过设备 ID 和密码连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
+      content="VendiDesk Web Client is the VendiDesk remote desktop client for browsers. Connect with a device ID and password; supports WebRTC picture, mouse and keyboard control, and touch."
     />
     <meta
       name="keywords"
-      content="VendiDesk, VendiDesk Web Client, 远程桌面, WebRTC, 远程控制, 浏览器远程连接"
+      content="VendiDesk, VendiDesk Web Client, remote desktop, WebRTC, remote control"
     />
     <meta name="application-name" content="VendiDesk Web Client" />
     <meta name="author" content="VendiDesk" />
@@ -23,18 +23,18 @@
     <!-- 搜索和社交分享展示 -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VendiDesk" />
-    <meta property="og:title" content="VendiDesk Web Client - 浏览器远程桌面客户端" />
+    <meta property="og:title" content="VendiDesk Web Client - remote desktop in your browser" />
     <meta
       property="og:description"
-      content="在浏览器中使用 VendiDesk 连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
+      content="Connect to a remote desktop from your browser with VendiDesk: WebRTC picture, mouse and keyboard control, and touch support."
     />
     <meta property="og:image:alt" content="VendiDesk Web Client" />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale" content="en" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="VendiDesk Web Client - 浏览器远程桌面客户端" />
+    <meta name="twitter:title" content="VendiDesk Web Client - remote desktop in your browser" />
     <meta
       name="twitter:description"
-      content="在浏览器中使用 VendiDesk 连接远程桌面，支持 WebRTC 画面传输、鼠标键盘控制和移动端操作。"
+      content="Connect to a remote desktop from your browser with VendiDesk: WebRTC picture, mouse and keyboard control, and touch support."
     />
 
     <!-- iOS Web App 配置 -->
@@ -71,10 +71,10 @@
       <div id="connection-overlay" class="connection-overlay">
         <main class="connection-layout" aria-labelledby="connection-title">
           <div class="connection-intro">
-            <h1 id="connection-title">面向未来的<span>远程桌面。</span></h1>
-            <p>VendiDesk 是一款免费开源的跨平台远程桌面软件。通过 MCP，你可以用自然语言让 AI 操作远程设备。</p>
+            <h1 id="connection-title">Fast, secure <span>remote desktop.</span></h1>
+            <p>VendiDesk is cross-platform remote desktop software. Enter a device ID and password to connect.</p>
           </div>
-          <section class="connection-panel" aria-label="连接设备">
+          <section class="connection-panel" aria-label="Connect to a device">
             <div
               class="status-indicator"
               id="connection-status-indicator"
@@ -87,24 +87,24 @@
             </div>
             <form id="connection-form" novalidate>
               <div class="option">
-                <label for="transmission-id">远程设备 ID</label>
+                <label for="transmission-id">Remote device ID</label>
                 <input
                   id="transmission-id"
                   type="text"
                   value=""
-                  placeholder="输入远程设备 ID"
+                  placeholder="Enter the remote device ID"
                   autocomplete="off"
                   aria-describedby="connection-feedback"
                   required
                 />
               </div>
               <div class="option">
-                <label for="transmission-pwd">密码</label>
+                <label for="transmission-pwd">Password</label>
                 <input
                   id="transmission-pwd"
                   type="password"
                   value=""
-                  placeholder="输入 6 位密码"
+                  placeholder="Enter the 6-character password"
                   autocomplete="current-password"
                   aria-describedby="connection-feedback"
                   minlength="6"
@@ -119,21 +119,21 @@
                 aria-live="polite"
               ></p>
               <div class="actions">
-                <button id="connect" type="submit" disabled>连接</button>
+                <button id="connect" type="submit" disabled>Connect</button>
                 <button id="retry-signaling" type="button" class="secondary-btn" style="display: none">
-                  重连服务器
+                  Reconnect to server
                 </button>
-                <button id="disconnect" type="button" style="display: none">断开连接</button>
+                <button id="disconnect" type="button" style="display: none">Disconnect</button>
               </div>
             </form>
-            <p id="client-version" class="client-version" aria-label="Web 客户端版本" hidden></p>
+            <p id="client-version" class="client-version" aria-label="Web client version" hidden></p>
           </section>
-          <nav class="connection-resources" aria-label="VendiDesk 资源">
+          <nav class="connection-resources" aria-label="VendiDesk resources">
             <div class="resource-actions">
-              <a href="#transmission-id">打开 Web 客户端</a>
+              <a href="#transmission-id">Open the web client</a>
             </div>
             <div class="resource-links">
-              <a href="https://github.com/DIV35H/crossdesk-web-client">查看源代码</a>
+              <a href="https://github.com/DIV35H/crossdesk-web-client">View source code</a>
               <a href="https://github.com/DIV35H/crossdesk-web-client/blob/vendidesk/vendidesk/NOTICE.md" title="VendiDesk Web Client is a modified version of CrossDesk Web Client (LGPL-3.0) and is not affiliated with the CrossDesk project.">Modified version of CrossDesk Web Client</a>
             </div>
           </nav>
@@ -158,36 +158,36 @@
           <div id="connecting-overlay" class="connecting-overlay" style="display: none">
             <div class="connecting-message">
               <div class="connecting-spinner"></div>
-              <span id="connecting-message-text">连接中...</span>
-              <button id="retry-video" type="button" hidden>重新连接</button>
+              <span id="connecting-message-text">Connecting...</span>
+              <button id="retry-video" type="button" hidden>Reconnect</button>
             </div>
           </div>
 
           <!-- Shared Android/iOS interaction: independent orb, dismissible menu. -->
           <div id="connected-overlay" class="connected-overlay" style="display: none">
             <div id="cursor-locator" aria-hidden="true" hidden></div>
-            <button id="session-menu-shield" type="button" aria-label="关闭控制菜单" hidden></button>
-            <div id="virtual-mouse" role="group" aria-label="虚拟鼠标" style="display: none">
-              <button type="button" id="virtual-mouse-grip" aria-label="移动虚拟鼠标" title="拖动或使用方向键移动面板"></button>
+            <button id="session-menu-shield" type="button" aria-label="Close control menu" hidden></button>
+            <div id="virtual-mouse" role="group" aria-label="Virtual mouse" style="display: none">
+              <button type="button" id="virtual-mouse-grip" aria-label="Move virtual mouse" title="Drag or use the arrow keys to move the panel"></button>
               <div class="virtual-mouse-row">
-                <button type="button" id="virtual-left-btn" aria-label="鼠标左键"></button>
-                <button type="button" id="virtual-wheel" aria-label="鼠标滚轮" title="上下滑动或使用上下方向键滚动"></button>
-                <button type="button" id="virtual-right-btn" aria-label="鼠标右键"></button>
+                <button type="button" id="virtual-left-btn" aria-label="Left mouse button"></button>
+                <button type="button" id="virtual-wheel" aria-label="Mouse wheel" title="Swipe up or down, or use the up and down arrow keys, to scroll"></button>
+                <button type="button" id="virtual-right-btn" aria-label="Right mouse button"></button>
               </div>
             </div>
             <button id="panel-collapsed-bar" class="panel-collapsed-bar" type="button"
-              aria-label="远程控制菜单" aria-expanded="false" aria-controls="connected-panel">
+              aria-label="Remote control menu" aria-expanded="false" aria-controls="connected-panel">
               <img src="icons/crossdesk-180-circle.png" alt="" class="collapsed-bar-icon" draggable="false" />
             </button>
             <section class="connected-panel" id="connected-panel" role="dialog" aria-labelledby="session-menu-title" hidden>
               <header class="session-menu-header">
-                <button id="session-menu-back" class="session-icon-button" type="button" aria-label="返回" hidden>‹</button>
+                <button id="session-menu-back" class="session-icon-button" type="button" aria-label="Back" hidden>‹</button>
                 <div class="session-menu-heading">
-                  <strong id="session-menu-title">远程控制</strong>
+                  <strong id="session-menu-title">Remote control</strong>
                   <p id="connection-quality" hidden></p>
                 </div>
-                <span id="connected-status-led" class="status-led status-led-off" aria-label="连接状态"></span>
-                <button id="session-menu-close" class="session-icon-button" type="button" aria-label="关闭">×</button>
+                <span id="connected-status-led" class="status-led status-led-off" aria-label="Connection status"></span>
+                <button id="session-menu-close" class="session-icon-button" type="button" aria-label="Close">×</button>
               </header>
               <div class="session-menu-body">
                 <div id="session-page-main" class="session-grid" data-session-page="main">
@@ -196,102 +196,102 @@
                       <path d="M4 2H20Q23 2 23 5V15Q23 18 20 18H13V20H16A1 1 0 0 1 16 22H8A1 1 0 0 1 8 20H11V18H4Q1 18 1 15V5Q1 2 4 2Z M4 4Q3 4 3 5V15Q3 16 4 16H20Q21 16 21 15V5Q21 4 20 4Z"/>
                       <path d="M5 10Q12 2 19 10Q12 18 5 10Z M14.3 10a2.3 2.3 0 1 0-4.6 0a2.3 2.3 0 1 0 4.6 0Z M13 10a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z"/>
                     </g></svg>
-                    <span>仅观看</span>
+                    <span>View only</span>
                   </button>
-                  <button type="button" id="session-keyboard" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><span id="session-keyboard-label">键盘</span></button>
-                  <button type="button" id="session-mouse" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-label">虚拟鼠标</span></button>
-                  <button type="button" id="session-fixed-pointer" class="session-tile" data-needs-connection aria-pressed="false" title="固定虚拟鼠标指针，拖动画面对准目标">
+                  <button type="button" id="session-keyboard" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><span id="session-keyboard-label">Keyboard</span></button>
+                  <button type="button" id="session-mouse" class="session-tile" data-needs-connection><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-label">Virtual mouse</span></button>
+                  <button type="button" id="session-fixed-pointer" class="session-tile" data-needs-connection aria-pressed="false" title="Pin the virtual mouse pointer and drag the picture to aim">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M1 2l12 8-6 1 3 6-3 1.5L4 12l-3 4Z"/>
                       <rect x="12.5" y="16" width="7.5" height="6" rx="1.5"/>
                       <path class="pointer-shackle" d="M14 16v-3.5a2.25 2.25 0 0 1 4.5 0V16"/>
-                    </svg><span>固定指针</span>
+                    </svg><span>Pin pointer</span>
                   </button>
-                  <button type="button" id="session-mouse-mode" class="session-tile" ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-mode-label">相对鼠标</span></button>
-                  <button type="button" id="session-display" class="session-tile" data-page="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span id="session-display-label">显示器</span></button>
-                  <button type="button" id="session-video" class="session-tile" data-page="video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg><span id="session-video-label">画面设置</span></button>
-                  <button type="button" id="audio-toggle" class="session-tile" disabled aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="audio-icon-volume" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="audio-icon-mute" d="m17 9 5 6m0-6-5 6"/></svg><span id="audio-toggle-label">静音</span></button>
-                  <button type="button" id="session-network" class="session-tile" data-page="network"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M8 16v-4m5 4V8m5 8V5"/></svg><span id="session-network-label">网络状态</span></button>
-                  <button type="button" id="session-files" class="session-tile" data-page="files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7Z M14 2v5h5 M8 12h8m-3-3 3 3-3 3 M16 18H8m3-3-3 3 3 3"/></svg><span id="session-files-label">文件传输</span></button>
-                  <button type="button" id="session-clipboard" class="session-tile" data-page="clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></svg><span>剪贴板</span></button>
+                  <button type="button" id="session-mouse-mode" class="session-tile" ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></svg><span id="session-mouse-mode-label">Relative mouse</span></button>
+                  <button type="button" id="session-display" class="session-tile" data-page="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span id="session-display-label">Display</span></button>
+                  <button type="button" id="session-video" class="session-tile" data-page="video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg><span id="session-video-label">Picture settings</span></button>
+                  <button type="button" id="audio-toggle" class="session-tile" disabled aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="audio-icon-volume" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="audio-icon-mute" d="m17 9 5 6m0-6-5 6"/></svg><span id="audio-toggle-label">Mute</span></button>
+                  <button type="button" id="session-network" class="session-tile" data-page="network"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M8 16v-4m5 4V8m5 8V5"/></svg><span id="session-network-label">Network status</span></button>
+                  <button type="button" id="session-files" class="session-tile" data-page="files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7Z M14 2v5h5 M8 12h8m-3-3 3 3-3 3 M16 18H8m3-3-3 3 3 3"/></svg><span id="session-files-label">File transfer</span></button>
+                  <button type="button" id="session-clipboard" class="session-tile" data-page="clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></svg><span>Clipboard</span></button>
                 </div>
                 <div data-session-page="clipboard" hidden>
-                  <p id="clipboard-state" class="session-detail" role="status" aria-live="polite">正在连接…</p>
+                  <p id="clipboard-state" class="session-detail" role="status" aria-live="polite">Connecting…</p>
                   <div class="clipboard-sync">
                     <div>
-                      <span id="clipboard-automatic-label" class="clipboard-sync-label">自动同步</span>
-                      <p id="clipboard-permissions" class="session-detail">开启后，在此页面同步复制的文本</p>
+                      <span id="clipboard-automatic-label" class="clipboard-sync-label">Auto sync</span>
+                      <p id="clipboard-permissions" class="session-detail">When on, text copied on this page is synced</p>
                     </div>
                     <button id="clipboard-automatic" class="clipboard-switch" type="button" role="switch" aria-checked="false" aria-labelledby="clipboard-automatic-label" aria-describedby="clipboard-permissions" disabled><span aria-hidden="true"></span></button>
                   </div>
                   <p id="clipboard-feedback" class="session-feedback clipboard-feedback" role="status" aria-live="polite"></p>
                   <details id="clipboard-manual" class="clipboard-manual">
-                    <summary>手动传递文本</summary>
+                    <summary>Send text manually</summary>
                     <div class="clipboard-manual-fields">
                       <div class="clipboard-actions">
-                        <button id="clipboard-send-local" type="button" disabled>发送到远端</button>
-                        <button id="clipboard-copy-remote" type="button" disabled>复制到本机</button>
+                        <button id="clipboard-send-local" type="button" disabled>Send to remote</button>
+                        <button id="clipboard-copy-remote" type="button" disabled>Copy to this computer</button>
                       </div>
-                      <label class="session-field-label" for="clipboard-local">发送文本</label>
-                      <textarea id="clipboard-local" class="clipboard-text" rows="3" placeholder="粘贴或输入文本" spellcheck="false" autocomplete="off"></textarea>
-                      <button id="clipboard-send-text" type="button" disabled>发送</button>
-                      <label class="session-field-label" for="clipboard-remote">远端文本</label>
-                      <textarea id="clipboard-remote" class="clipboard-text" rows="3" readonly placeholder="暂无远端文本" spellcheck="false"></textarea>
-                      <p class="session-detail">仅纯文本 · 最多 128 KiB · 断开后清除会话内容</p>
+                      <label class="session-field-label" for="clipboard-local">Send text</label>
+                      <textarea id="clipboard-local" class="clipboard-text" rows="3" placeholder="Paste or type text" spellcheck="false" autocomplete="off"></textarea>
+                      <button id="clipboard-send-text" type="button" disabled>Send</button>
+                      <label class="session-field-label" for="clipboard-remote">Remote text</label>
+                      <textarea id="clipboard-remote" class="clipboard-text" rows="3" readonly placeholder="No remote text" spellcheck="false"></textarea>
+                      <p class="session-detail">Plain text only · up to 128 KiB · cleared when the session ends</p>
                     </div>
                   </details>
                 </div>
                 <div data-session-page="video" hidden>
                   <div class="resolution-setting">
-                    <label class="session-field-label" for="display-resolution">被控端分辨率</label>
-                    <select id="display-resolution" aria-describedby="display-resolution-feedback" disabled><option value="">等待被控端信息…</option></select>
+                    <label class="session-field-label" for="display-resolution">Remote resolution</label>
+                    <select id="display-resolution" aria-describedby="display-resolution-feedback" disabled><option value="">Waiting for information from the remote device…</option></select>
                     <p id="display-resolution-feedback" class="session-feedback" role="status" aria-live="polite"></p>
                   </div>
-                  <fieldset><legend>画面质量</legend><div class="session-segments"><button type="button" data-setting="quality" data-value="0" aria-pressed="false" disabled>低</button><button type="button" data-setting="quality" data-value="1" aria-pressed="false" disabled>中</button><button type="button" data-setting="quality" data-value="2" aria-pressed="false" disabled>高</button></div></fieldset>
-<fieldset><legend>帧率上限</legend><div class="session-segments">
+                  <fieldset><legend>Picture quality</legend><div class="session-segments"><button type="button" data-setting="quality" data-value="0" aria-pressed="false" disabled>Low</button><button type="button" data-setting="quality" data-value="1" aria-pressed="false" disabled>Medium</button><button type="button" data-setting="quality" data-value="2" aria-pressed="false" disabled>High</button></div></fieldset>
+<fieldset><legend>Frame rate limit</legend><div class="session-segments">
   <button type="button" data-setting="frame_rate" data-value="30" aria-pressed="false" disabled>30 fps</button>
   <button type="button" data-setting="frame_rate" data-value="60" aria-pressed="false" disabled>60 fps</button>
   <button type="button" data-setting="frame_rate" data-value="120" aria-pressed="false" hidden disabled>120 fps</button>
   <button type="button" data-setting="frame_rate" data-value="144" aria-pressed="false" hidden disabled>144 fps</button>
 </div></fieldset>
-<fieldset><legend>画面偏好</legend><div class="session-segments"><button type="button" data-setting="preference" data-value="0" aria-pressed="false" disabled>帧率优先</button><button type="button" data-setting="preference" data-value="1" aria-pressed="false" disabled>画质优先</button><button type="button" data-setting="preference" data-value="2" aria-pressed="false" disabled>平衡</button></div></fieldset>
+<fieldset><legend>Picture preference</legend><div class="session-segments"><button type="button" data-setting="preference" data-value="0" aria-pressed="false" disabled>Prefer frame rate</button><button type="button" data-setting="preference" data-value="1" aria-pressed="false" disabled>Prefer quality</button><button type="button" data-setting="preference" data-value="2" aria-pressed="false" disabled>Balanced</button></div></fieldset>
 
                   <p id="video-settings-feedback" class="session-feedback" role="status" aria-live="polite"></p>
-                  <button id="video-settings-retry" type="button" hidden>重试</button>
+                  <button id="video-settings-retry" type="button" hidden>Retry</button>
                 </div>
                 <div data-session-page="display" hidden>
-                  <label class="session-field-label" for="display-id">当前显示器</label>
-                  <select id="display-id" disabled><option value="" selected>等待远端画面…</option></select>
+                  <label class="session-field-label" for="display-id">Current display</label>
+                  <select id="display-id" disabled><option value="" selected>Waiting for the remote picture…</option></select>
                 </div>
                 <div data-session-page="network" hidden>
-                  <dl class="session-network"><div><dt>分辨率</dt><dd id="network-resolution">—</dd></div><div><dt>帧率</dt><dd id="network-fps">—</dd></div><div><dt>视频接收速率</dt><dd id="network-bitrate">—</dd></div><div><dt>视频丢包率</dt><dd id="network-loss">—</dd></div><div><dt>往返延迟</dt><dd id="network-rtt">—</dd></div><div><dt>画面缓冲</dt><dd id="network-buffer">—</dd></div><div><dt>解码耗时</dt><dd id="network-decode">—</dd></div><div><dt>连接方式</dt><dd id="network-route">—</dd></div></dl>
-                  <p id="connected-client-version" class="client-version" aria-label="Web 客户端版本" hidden></p>
+                  <dl class="session-network"><div><dt>Resolution</dt><dd id="network-resolution">—</dd></div><div><dt>Frame rate</dt><dd id="network-fps">—</dd></div><div><dt>Video receive rate</dt><dd id="network-bitrate">—</dd></div><div><dt>Video packet loss</dt><dd id="network-loss">—</dd></div><div><dt>Round-trip delay</dt><dd id="network-rtt">—</dd></div><div><dt>Picture buffer</dt><dd id="network-buffer">—</dd></div><div><dt>Decode time</dt><dd id="network-decode">—</dd></div><div><dt>Connection type</dt><dd id="network-route">—</dd></div></dl>
+                  <p id="connected-client-version" class="client-version" aria-label="Web client version" hidden></p>
                 </div>
                 <div data-session-page="files" hidden>
-                  <p id="file-transfer-status" class="session-detail" role="status" aria-live="polite">等待文件通道连接…</p>
-                  <button id="file-transfer-select" type="button" disabled>选择文件并发送</button>
+                  <p id="file-transfer-status" class="session-detail" role="status" aria-live="polite">Waiting for the file channel…</p>
+                  <button id="file-transfer-select" type="button" disabled>Select files and send</button>
                   <input id="file-transfer-input" type="file" multiple hidden>
-                  <p id="file-transfer-storage" class="session-detail">接收文件边传输边保存到浏览器下载目录。</p>
+                  <p id="file-transfer-storage" class="session-detail">Received files are saved to the browser download folder as they arrive.</p>
                   <p id="file-transfer-feedback" class="session-feedback" role="status" aria-live="polite"></p>
-                  <ul id="file-transfer-list" aria-label="文件传输记录"></ul>
-                  <p id="file-transfer-empty" class="session-detail">暂无传输记录</p>
+                  <ul id="file-transfer-list" aria-label="File transfer history"></ul>
+                  <p id="file-transfer-empty" class="session-detail">No transfer history</p>
                 </div>
                 <div data-session-page="disconnect" hidden>
-                  <p class="session-confirm-title">确定断开当前远程连接？</p>
-                  <p class="session-confirm-detail">进行中的传输和下载将停止。<br>已下载完成的文件会保留。</p>
+                  <p class="session-confirm-title">Disconnect the current remote session?</p>
+                  <p class="session-confirm-detail">Transfers and downloads in progress will stop.<br>Files that have finished downloading are kept.</p>
                   <div class="session-confirm-actions">
-                    <button id="session-disconnect-cancel" type="button">取消</button>
-                    <button id="session-disconnect-confirm" class="session-danger" type="button">断开连接</button>
+                    <button id="session-disconnect-cancel" type="button">Cancel</button>
+                    <button id="session-disconnect-confirm" class="session-danger" type="button">Disconnect</button>
                   </div>
                 </div>
               </div>
-              <button id="disconnect-connected" class="session-disconnect session-danger" type="button">断开连接</button>
+              <button id="disconnect-connected" class="session-disconnect session-danger" type="button">Disconnect</button>
             </section>
           </div>
           <!-- Virtual keyboard -->
           <div id="virtual-keyboard" class="virtual-keyboard" style="display: none">
             <div id="keyboard-header" class="keyboard-header">
-              <span>键盘</span><span class="keyboard-grip" aria-hidden="true">⠿</span>
+              <span>Keyboard</span><span class="keyboard-grip" aria-hidden="true">⠿</span>
               <button id="keyboard-close" class="keyboard-close-btn">×</button>
             </div>
             <div class="keyboard-layout">

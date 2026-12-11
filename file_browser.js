@@ -5,20 +5,20 @@
   const encoder = new TextEncoder();
   const MAX_ENTRIES = 4096, MAX_SELECTION = 256, MAX_MESSAGE = 60000;
   const errors = {
-    timeout: "目录请求超时，请重试。", disconnected: "连接已结束。",
-    directory_unavailable: "无法打开目录，请检查路径和访问权限。",
-    directory_not_writable: "无法写入目标目录，请重新授权或检查可用空间。",
-    file_unreadable: "无法读取文件，请重新选择。", symbolic_link: "暂不支持发送符号链接。",
-    too_many_files: "每次最多发送 4096 个文件和目录，请分批选择。",
-    too_many_selected: "每次最多选择 256 项，请分批发送。",
-    unsupported: "远端暂不支持目录浏览，请更新客户端。",
-    pagination_unsupported: "远端未返回完整目录，请更新客户端后重试。",
-    listing_expired: "目录快照已过期，请刷新后重试。",
-    incomplete_listing: "远端未返回完整目录，请更新客户端后重试。",
-    invalid_listing: "远端目录数据无效，请刷新重试。", invalid_path: "目录路径无效。",
-    invalid_request: "文件请求无效。", busy: "传输任务较多，请稍后重试。",
-    browser_not_open: "请先在另一端打开文件传输窗口。",
-    choose_directory: "请先选择本机目录。", folder_download: "接收文件夹需要先授权本机目录，请使用支持目录授权的浏览器。"
+    timeout: "The folder request timed out. Please try again.", disconnected: "The connection has ended.",
+    directory_unavailable: "The folder could not be opened. Check the path and access rights.",
+    directory_not_writable: "Cannot write to the target folder. Grant access again or check the free space.",
+    file_unreadable: "The file could not be read. Please select it again.", symbolic_link: "Sending symbolic links is not supported yet.",
+    too_many_files: "You can send at most 4096 files and folders at a time. Please select in batches.",
+    too_many_selected: "You can select at most 256 items at a time. Please send in batches.",
+    unsupported: "The remote does not support folder browsing yet. Please update its app.",
+    pagination_unsupported: "The remote did not return a complete folder listing. Update its app and try again.",
+    listing_expired: "The folder listing is out of date. Refresh and try again.",
+    incomplete_listing: "The remote did not return a complete folder listing. Update its app and try again.",
+    invalid_listing: "The remote folder data is invalid. Refresh and try again.", invalid_path: "Invalid folder path.",
+    invalid_request: "Invalid file request.", busy: "Too many transfers. Please try again later.",
+    browser_not_open: "Open the file transfer window on the other side first.",
+    choose_directory: "Select a folder on this computer first.", folder_download: "Receiving a folder needs access to a folder on this computer first. Use a browser that supports folder access."
   };
   const failure = code => Object.assign(new Error(errors[code] || code), { code });
   const text = value => {
@@ -43,7 +43,7 @@
     constructor(handle = null, files = []) {
       this.handle = handle;
       this.base = `/local/${crypto.randomUUID()}`;
-      this.name = handle?.name || "已选择的文件";
+      this.name = handle?.name || "Selected files";
       this.nodes = new Map([["", { directory: true }]]);
       for (const file of files) {
         const path = file.webkitRelativePath || file.name;
@@ -147,7 +147,7 @@
       this.files = files;
       this.channel = null;
       this.supported = null;
-      this.name = "远端";
+      this.name = "Remote";
       this.opened = false;
       this.closed = false;
       this.sequence = 0;
@@ -234,7 +234,7 @@
           // Old hosts keep file-channel transfers without timing out on RPC.
           this.supported = message.host_info?.supports_file_browser === true &&
             message.host_info?.supports_web_file_browser === true;
-          this.name = message.host_info?.host_name || "远端";
+          this.name = message.host_info?.host_name || "Remote";
           this.advertise();
           this.notify();
           return;
@@ -248,7 +248,7 @@
         } else if (message.op === "notice") {
           const destination = this.destinations.get(message.transfer_id);
           if (destination) destination.finished = true;
-          if (message.ok === false) this.feedback(errors[message.error] || "远端发送失败，请重试。", true);
+          if (message.ok === false) this.feedback(errors[message.error] || "The remote failed to send. Please try again.", true);
           this.notify();
         } else if (message.op !== "presentation") {
           if (this.serviceCount >= 512) { this.send({ op: "reply", id: message.id, ok: false, error: "busy" }); return; }
@@ -263,7 +263,7 @@
       const control = window.CrossDeskControl;
       if (control?.dataChannel !== this.channel) return;
       // Numeric control actions share the negotiated input epoch sequence.
-      control.send({ type: 3, host_info: { host_name: "Web 浏览器", display_num: 0,
+      control.send({ type: 3, host_info: { host_name: "Web browser", display_num: 0,
         displays: [], supports_file_browser: !!this.local?.handle, platform: "unknown" } });
     }
     selectLocal(local) {
@@ -385,7 +385,7 @@
           const send = batch.filter(item => item.file);
           if (send.length) this.files.enqueue(send.map(item => item.file), send.map(item => item.id));
         }
-        this.feedback("已加入传输队列 · 同名文件自动另存");
+        this.feedback("Added to the transfer queue · files with the same name are saved under a new name");
         window.CrossDeskFileManager?.sent(this);
       } finally { this.uploading = false; this.notify(); }
     }
@@ -405,7 +405,7 @@
       this.destinations.set(id, context);
       try {
         await this.request({ op: "copy", paths: entries.map(entry => entry.path), destination: path, transfer_id: id });
-        this.feedback(local ? "已请求远端发送 · 文件将保存到本机当前目录" : "已请求远端发送 · 文件将保存到浏览器下载目录");
+        this.feedback(local ? "Requested from the remote · files will be saved to the current folder on this computer" : "Requested from the remote · files will be saved to the browser download folder");
       } catch (error) { this.destinations.delete(id); throw error; }
     }
     forgetReservation(id) { this.reservations.delete(id); }

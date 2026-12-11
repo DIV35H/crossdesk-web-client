@@ -21,6 +21,8 @@ import re
 import shutil
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ROOT = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent
 
@@ -87,6 +89,9 @@ def main():
         path.write_text(text.replace("\0KEEP\0", keep).replace("\0NOTE\0", note), encoding="utf-8")
         print(f"branded   {html}: product name")
 
+    # The large faded word behind the sign-in panel.
+    edit("styles.css", r'content: "CrossDesk" / "";', f'content: "{NAME}" / "";', 1, flags=0)
+
     m = ROOT / "manifest.json"
     t = m.read_text(encoding="utf-8")
     if UPSTREAM in t:
@@ -113,6 +118,11 @@ def main():
         shutil.copyfile(src, ROOT / "icons" / src.name)
     shutil.copyfile(HERE / "favicon.ico", ROOT / "favicon.ico")
     print("branded   icons and favicon (pictures replaced)")
+
+    # Interface text: Simplified Chinese (upstream) -> English.
+    import translate
+    if translate.main() != 0:
+        problems.append("some interface text has no English translation yet (see list above)")
 
     if problems:
         sys.exit("NOT fully branded - upstream changed these lines:\n  " + "\n  ".join(problems))
