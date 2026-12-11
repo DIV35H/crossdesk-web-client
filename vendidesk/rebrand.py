@@ -75,7 +75,8 @@ def main():
          f'<a href="{SOURCE_URL}">\\1</a>\n'
          f'              <a href="{SOURCE_URL}/blob/vendidesk/vendidesk/NOTICE.md" title="{MODIFIED_NOTE}">Modified version of {UPSTREAM} Web Client</a>', 1)
     # Our server address is loaded before the client scripts.
-    edit(html, r'(    <script src="control\.js\?v=)', r'    <script src="vendidesk-config.js"></script>\n\1', 1)
+    if 'src="vendidesk-config.js"' not in (ROOT / html).read_text(encoding="utf-8"):
+        edit(html, r'(    <script src="control\.js\?v=)', r'    <script src="vendidesk-config.js"></script>\n\1', 1)
     # The product name wherever it is shown (icon file names are lower-case and untouched).
     path = ROOT / html
     text = path.read_text(encoding="utf-8")
