@@ -1,0 +1,74 @@
+/* VendiDesk technician portal (VendiDesk addition; LGPL-3.0). */
+:root {
+  --ink: #14213d;
+  --muted: #5b6475;
+  --accent: #1f5fbf;
+  --accent-dark: #174a96;
+  --line: #d6dce6;
+  --bad: #a12622;
+  --bad-bg: #fdecea;
+  --good: #1d6b3a;
+  --good-bg: #e7f5ec;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #eef2f8;
+  padding: 24px 16px;
+}
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 32px 32px 24px;
+  box-shadow: 0 8px 30px rgba(20, 33, 61, 0.08);
+}
+.wordmark { display: block; margin: 0 auto 24px; max-width: 220px; height: auto; }
+h1 { font-size: 1.35rem; margin: 0 0 16px; }
+form, section { display: flex; flex-direction: column; }
+label { font-weight: 600; font-size: 0.95rem; margin: 12px 0 6px; }
+input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+button, .button {
+  font: inherit;
+  font-weight: 600;
+  margin-top: 20px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+button:hover, .button:hover { background: var(--accent-dark); }
+button:disabled { opacity: 0.6; cursor: wait; }
+button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); margin-top: 12px; }
+button.link { background: none; color: var(--muted); font-weight: 400; margin-top: 12px; padding: 4px; }
+button.link:hover { color: var(--ink); text-decoration: underline; }
+.hint { color: var(--muted); margin: 0 0 8px; line-height: 1.45; }
+.message { padding: 10px 12px; border-radius: 6px; background: var(--bad-bg); color: var(--bad); margin: 0 0 12px; }
+.message.ok { background: var(--good-bg); color: var(--good); }
+.steps { padding-left: 20px; margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
+.qr { display: block; margin: 4px auto 12px; image-rendering: pixelated; border: 1px solid var(--line); }
+details { margin-bottom: 4px; color: var(--muted); }
+summary { cursor: pointer; }
+.secret { display: block; margin-top: 8px; padding: 8px; background: #f3f5f9; border-radius: 6px; font-size: 1rem; letter-spacing: 0.08em; word-break: break-all; user-select: all; color: var(--ink); }
+footer { margin-top: 20px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+footer a { color: var(--muted); }
+[hidden] { display: none !important; }

@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  VendiDesk technician portal (VendiDesk addition; LGPL-3.0 like this repository).
+  Static page; all decisions are made by the VendiDesk server (/api/portal/).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VendiDesk – Sign in</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="portal.css?v=1">
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <img class="wordmark" src="wordmark.png" alt="VendiDesk" width="220">
+
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section id="loading"><p class="hint">Loading…</p></section>
+
+    <form id="signin" hidden autocomplete="on">
+      <h1>Sign in</h1>
+      <label for="username">User name</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+      <button type="submit">Sign in</button>
+    </form>
+
+    <form id="change-password" hidden>
+      <h1>Choose a new password</h1>
+      <p class="hint">At least 12 characters, and not containing your user name. A few unrelated words make a good password.</p>
+      <input type="text" name="username" autocomplete="username" hidden>
+      <label for="current-password">Current password</label>
+      <input id="current-password" type="password" autocomplete="current-password" required maxlength="256">
+      <label for="new-password">New password</label>
+      <input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="256">
+      <label for="confirm-password">New password again</label>
+      <input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="256">
+      <button type="submit">Save new password</button>
+      <button type="button" class="link" data-action="signout">Cancel and sign out</button>
+    </form>
+
+    <form id="totp-setup" hidden>
+      <h1>Set up two-step sign-in</h1>
+      <ol class="steps">
+        <li>Open an authenticator app on your phone (for example Microsoft Authenticator or Google Authenticator).</li>
+        <li>Add an account and scan this code.</li>
+      </ol>
+      <img id="qr" class="qr" alt="QR code for your authenticator app" width="200" height="200">
+      <details>
+        <summary>Can't scan? Enter this key instead</summary>
+        <code id="secret" class="secret"></code>
+      </details>
+      <label for="setup-code">Then type the 6-digit code the app shows</label>
+      <input id="setup-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit">Confirm</button>
+      <button type="button" class="link" data-action="signout">Cancel and sign out</button>
+    </form>
+
+    <form id="totp" hidden>
+      <h1>Enter your code</h1>
+      <p class="hint">Open your authenticator app and type the 6-digit code for VendiDesk.</p>
+      <label for="code">Code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit">Continue</button>
+      <button type="button" class="link" data-action="signout">Cancel and sign out</button>
+    </form>
+
+    <section id="home" hidden>
+      <h1>Hello, <span id="display-name"></span></h1>
+      <p class="hint">Signed in as <strong id="signed-in-as"></strong>.</p>
+      <p class="hint">Your device list will appear here. For now, open the web client and connect with a device ID.</p>
+      <a class="button" href="connect/">Open the web client</a>
+      <button type="button" class="secondary" data-action="change-password">Change password</button>
+      <button type="button" class="link" data-action="signout">Sign out</button>
+    </section>
+
+    <form id="change-password-active" hidden>
+      <h1>Change password</h1>
+      <input type="text" name="username" autocomplete="username" hidden>
+      <label for="active-current">Current password</label>
+      <input id="active-current" type="password" autocomplete="current-password" required maxlength="256">
+      <label for="active-new">New password</label>
+      <input id="active-new" type="password" autocomplete="new-password" required minlength="12" maxlength="256">
+      <label for="active-confirm">New password again</label>
+      <input id="active-confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="256">
+      <button type="submit">Save new password</button>
+      <button type="button" class="link" data-action="home">Back</button>
+    </form>
+  </main>
+  <footer>
+    VendiDesk is a modified version of <a href="https://github.com/kunkundi/crossdesk-web-client" rel="noopener noreferrer">CrossDesk Web Client</a>.
+    <a href="https://github.com/DIV35H/crossdesk-web-client" rel="noopener noreferrer">Source code</a>.
+  </footer>
+  <script src="vendor/qrcode-generator-1.4.4.js"></script>
+  <script src="portal.js?v=1"></script>
+</body>
+</html>

@@ -37,3 +37,21 @@ desktop app), and the icon file names.
   page, the admin console and the server connection together, for use behind
   a reverse tunnel. `vendidesk-config.js` uses the page's own address for the
   server connection when the page is opened without a port number.
+
+## 2026-12-13 – Technician sign-in in front of the web client (VendiDesk Phase 4, step 2)
+
+- New folder `portal/`: the VendiDesk sign-in page (sign in, choose a new
+  password, set up two-step sign-in with an authenticator app, enter the
+  code, sign out). Static HTML/CSS/JavaScript; every decision is made by the
+  VendiDesk server's `/api/portal/` API. Server text is inserted as text only.
+- `portal/vendor/qrcode-generator-1.4.4.js`: third-party QR-code library by
+  Kazuhiko Arase, MIT licence (`portal/vendor/qrcode-generator-LICENSE.txt`),
+  copied unmodified from npm. Used to show the two-step setup code.
+- `vendidesk/deploy`: the sign-in page is served at `/`; the web client moves
+  to `/connect/` and nginx serves it only to a fully signed-in browser (it asks
+  the server, `auth_request`). Port 80 (tunnel) answers only the tunnel
+  connector machine; others are sent to `https://<server>:8443/`, and plain
+  `http://` visits through Cloudflare are sent to `https://`. nginx passes
+  the real visitor address to the server and has a fixed address
+  (172.30.99.10) the server trusts for that. Shared settings in
+  `vendidesk/deploy/snippets/`.
