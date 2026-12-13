@@ -78,12 +78,41 @@
         if (wantsWebClient()) { window.location.replace("connect/"); return; }
         $("display-name").textContent = (body && body.display_name) || username;
         $("signed-in-as").textContent = username;
+        $("admin-link").hidden = !(body && body.role === "admin");
         show("home");
+        loadDevices();
         break;
       default:
         csrf = "";
         show("signin");
     }
+  }
+
+  async function loadDevices() {
+    const list = $("devices");
+    const result = await api("GET", "devices");
+    if (result.status !== 200) { list.replaceChildren(); return; }
+    const devices = result.body.devices || [];
+    if (!devices.length) {
+      const empty = document.createElement("li");
+      empty.className = "hint";
+      empty.textContent = "No devices have been given to you yet. Ask your administrator.";
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...devices.map((d) => {
+      const item = document.createElement("li");
+      const dot = document.createElement("span");
+      dot.className = d.online ? "dot on" : "dot";
+      dot.textContent = d.online ? "Online" : "Offline";
+      const name = document.createElement("strong");
+      name.textContent = d.name;
+      const details = document.createElement("span");
+      details.className = "hint small";
+      details.textContent = [d.device_id, d.groups.join(", "), d.platform].filter(Boolean).join(" · ");
+      item.append(name, dot, details);
+      return item;
+    }));
   }
 
   async function refresh() {

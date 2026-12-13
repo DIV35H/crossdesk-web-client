@@ -55,3 +55,16 @@ desktop app), and the icon file names.
   the real visitor address to the server and has a fixed address
   (172.30.99.10) the server trusts for that. Shared settings in
   `vendidesk/deploy/snippets/`.
+
+## 2026-12-14 – Device list and administration pages (VendiDesk Phase 4, step 3)
+
+- `portal/`: the home page lists the technician's devices with online status;
+  admins get an Administration link.
+- `portal/manage.html`, `portal/manage.js`: administration pages – devices
+  (enrol, rename, notes, who may reach them, remove; devices online but not
+  enrolled), technicians (add, edit, role, enable/disable, groups, temporary
+  password, reset two-step sign-in), groups, and the admin history.
+- `vendidesk/deploy/snippets/site.conf`: the administration page, the original
+  server console (`/admin`) and its data (`/api/admin/`) are served only to a
+  browser signed in with an admin account. The server console keeps its own
+  login as well.

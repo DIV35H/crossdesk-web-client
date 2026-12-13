@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+  VendiDesk administration (VendiDesk addition; LGPL-3.0 like this repository).
+  Static page; the VendiDesk server checks the admin role on every request.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VendiDesk – Administration</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="portal.css?v=2">
+</head>
+<body class="wide">
+  <header class="topbar">
+    <img src="wordmark.png" alt="VendiDesk" height="32">
+    <nav class="tabs" aria-label="Administration">
+      <button type="button" data-tab="devices" class="active">Devices</button>
+      <button type="button" data-tab="technicians">Technicians</button>
+      <button type="button" data-tab="groups">Groups</button>
+      <button type="button" data-tab="audit">Admin history</button>
+    </nav>
+    <span class="who"><span id="who"></span> · <a href="./">My devices</a> · <a href="admin" rel="noopener">Server console</a> · <button type="button" class="link inline" id="signout">Sign out</button></span>
+  </header>
+
+  <main class="page">
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section id="tab-devices">
+      <div class="row-head">
+        <h1>Devices</h1>
+        <button type="button" id="add-device">Enrol a device</button>
+      </div>
+      <p class="hint">Only enrolled devices appear in technicians' lists. A technician can reach a device given to them directly or to one of their groups.</p>
+      <table class="grid" id="devices-table">
+        <thead><tr><th>Name</th><th>Device ID</th><th>Status</th><th>Platform</th><th>Groups</th><th>Technicians</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h2>Online now, not enrolled</h2>
+      <p class="hint">Devices connected to the server that are not in the library yet.</p>
+      <table class="grid" id="waiting-table">
+        <thead><tr><th>Device ID</th><th>Platform</th><th>Version</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-technicians" hidden>
+      <div class="row-head">
+        <h1>Technicians</h1>
+        <button type="button" id="add-technician">Add a technician</button>
+      </div>
+      <table class="grid" id="technicians-table">
+        <thead><tr><th>Name</th><th>User name</th><th>Role</th><th>Status</th><th>Groups</th><th>Last sign-in</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-groups" hidden>
+      <div class="row-head">
+        <h1>Groups</h1>
+        <button type="button" id="add-group">Add a group</button>
+      </div>
+      <p class="hint">Put technicians and devices in the same group to give those technicians those devices.</p>
+      <table class="grid" id="groups-table">
+        <thead><tr><th>Name</th><th>Description</th><th>Technicians</th><th>Devices</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-audit" hidden>
+      <h1>Admin history</h1>
+      <p class="hint">Every change made on these pages, newest first.</p>
+      <table class="grid" id="audit-table">
+        <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>On</th><th>Details</th><th>From</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" class="secondary" id="audit-more" hidden>Show older</button>
+    </section>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form method="dialog" id="editor-form">
+      <h2 id="editor-title"></h2>
+      <div id="editor-body"></div>
+      <p id="editor-message" class="message" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" id="editor-save">Save</button>
+        <button type="button" class="secondary" id="editor-cancel">Cancel</button>
+      </div>
+      <div class="danger" id="editor-danger"></div>
+    </form>
+  </dialog>
+
+  <script src="manage.js?v=1"></script>
+</body>
+</html>
