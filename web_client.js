@@ -909,16 +909,73 @@ function getNormalizedTransmissionPwd() {
   return elements.transmissionPwdInput?.value.trim().slice(0, 6) || "";
 }
 
+// VendiDesk: with connect tickets the technician's portal sign-in replaces
+// the device password. Enabled by vendidesk-config.js.
+const VENDIDESK_TICKETS = CONFIG.vendideskTickets === true;
+const VENDIDESK_TICKET_PATTERN = /^ticket:[0-9a-f]{64}$/;
+
+async function fetchVendiDeskTicket(deviceId) {
+  const signIn = { signIn: true, message: "Your sign-in has expired. Please sign in again" };
+  try {
+    const options = { credentials: "same-origin", cache: "no-store" };
+    const info = await fetch("/api/portal/session", options);
+    if (info.status === 401) return signIn;
+    const session = await info.json().catch(() => ({}));
+    if (!info.ok || session.stage !== "active" || typeof session.csrf !== "string") return signIn;
+    const response = await fetch("/api/portal/connect", {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-VendiDesk-CSRF": session.csrf },
+      body: JSON.stringify({ device_id: deviceId }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (response.ok && typeof body.ticket === "string" && VENDIDESK_TICKET_PATTERN.test(body.ticket)) {
+      return { ticket: body.ticket };
+    }
+    if (response.status === 401) return signIn;
+    if (body.error === "not_assigned") return { message: "This device is not assigned to you" };
+    if (body.error === "invalid_device_id") return { message: "Device IDs are 9 digits" };
+    if (response.status === 429) return { message: "Too many connection attempts. Wait a minute and try again" };
+    return { message: "Could not get permission to connect. Please try again later" };
+  } catch (error) {
+    return { message: "Could not reach the server. Check the network and try again" };
+  }
+}
+
+// VendiDesk: "Connect" on the My devices page opens connect/?device=<id>;
+// connect once, as soon as the page is signed in to the server.
+let vendiDeskAutoDevice = (() => {
+  try {
+    const id = new URLSearchParams(window.location.search).get("device") || "";
+    return /^[1-9][0-9]{8}$/.test(id) ? id : "";
+  } catch (error) {
+    return "";
+  }
+})();
+if (VENDIDESK_TICKETS && vendiDeskAutoDevice && elements.transmissionIdInput) {
+  elements.transmissionIdInput.value = vendiDeskAutoDevice;
+}
+
+function vendiDeskAutoConnect() {
+  if (!vendiDeskAutoDevice || isConnectionSessionActive) return;
+  vendiDeskAutoDevice = "";
+  try {
+    window.history.replaceState(null, "", window.location.pathname);
+  } catch (error) {}
+  updateConnectAvailability();
+  connect();
+}
+
 function isConnectionFormValid() {
   return (
     getNormalizedTransmissionId().length > 0 &&
-    getNormalizedTransmissionPwd().length === 6
+    (VENDIDESK_TICKETS || getNormalizedTransmissionPwd().length === 6)
   );
 }
 
 function validateConnectionForm(showFeedback = true) {
   const hasTransmissionId = getNormalizedTransmissionId().length > 0;
-  const hasValidPassword = getNormalizedTransmissionPwd().length === 6;
+  const hasValidPassword = VENDIDESK_TICKETS || getNormalizedTransmissionPwd().length === 6;
 
   elements.transmissionIdInput?.setAttribute(
     "aria-invalid",
@@ -1209,6 +1266,7 @@ function handleSignalingMessage(message) {
         if (message.user_id.includes("@")) loginIdentity = message.user_id.trim();
         isLoggedIn = true;
         reconnectAttempt = 0;
+        if (VENDIDESK_TICKETS) setTimeout(vendiDeskAutoConnect, 0);  // VendiDesk
         joinDeliveryEnabled = message.join_delivery_version === 1;
         if (message.heartbeat_seconds === 20) {
           stopHeartbeat();
@@ -1244,7 +1302,9 @@ function handleSignalingMessage(message) {
         } else if (message.reason === "No such transmission id") {
           errorMessage = "No such device";
         } else if (message.reason === "Incorrect password") {
-          errorMessage = "Incorrect password";
+          errorMessage = VENDIDESK_TICKETS
+            ? "Not allowed. The device may no longer be assigned to you, or your sign-in has expired. Reload the page and try again"
+            : "Incorrect password";
         }
         failConnection(errorMessage);
       }
@@ -1686,7 +1746,7 @@ function sendJoinRequest() {
       type: "join_transmission",
       ...(joinDeliveryEnabled ? { request_id: String(connectionSession.id) } : {}),
       user_id: clientId,
-      transmission_id: `${getTransmissionId()}@${getTransmissionPwd()}`,
+      transmission_id: `${getTransmissionId()}@${connectionSession?.credential || getTransmissionPwd()}`,
     },
     { label: "join_transmission" }
   );
@@ -1750,6 +1810,25 @@ function connect() {
   if (elements.connectingMessageText) {
     elements.connectingMessageText.textContent = "Connecting...";
   }
+  if (VENDIDESK_TICKETS) {
+    // VendiDesk: a fresh one-time ticket for every attempt.
+    const session = connectionSession;
+    void fetchVendiDeskTicket(session.transmissionId).then((result) => {
+      if (connectionSession !== session || !isConnectionSessionActive) return;
+      if (!result.ticket) {
+        failConnection(result.message);
+        if (result.signIn) window.location.assign("../?next=connect");
+        return;
+      }
+      session.credential = result.ticket;
+      sendJoinAndWait();
+    });
+    return;
+  }
+  sendJoinAndWait();
+}
+
+function sendJoinAndWait() {
   verifySignaling();
   if (!sendJoinRequest()) {
     triggerReconnect("join_send_failed");
@@ -1948,7 +2027,7 @@ if (elements.connectionForm) {
   });
 }
 
-if (elements.transmissionIdInput && elements.transmissionPwdInput) {
+if (elements.transmissionIdInput && elements.transmissionPwdInput && !VENDIDESK_TICKETS) {
   const onConnectionInput = () => {
     clearConnectionFieldErrors();
     if (

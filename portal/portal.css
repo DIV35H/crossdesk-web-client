@@ -117,3 +117,8 @@ legend { font-weight: 600; font-size: 0.95rem; padding: 0 4px; }
 .danger-button { background: #fff; color: var(--bad); border: 1px solid var(--bad); margin: 0; }
 .danger-button:hover { background: var(--bad-bg); }
 .inline-form { display: flex; flex-direction: column; gap: 8px; }
+
+/* Step 5: Connect buttons */
+.devices li { align-items: center; }
+.device-actions { display: flex; align-items: center; gap: 12px; }
+.button.small, a.button.small { display: inline-block; width: auto; margin: 0; padding: 6px 14px; font-size: 0.9rem; text-decoration: none; }

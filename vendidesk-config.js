@@ -5,19 +5,21 @@
 //   const SERVER_HOST = "172.16.1.189";
 // The certificate the server presents must be valid for this exact address.
 //
-// When the page is opened on a standard web address with no port number
-// (for example through a tunnel, https://desk.example.com/), the same address
-// also carries the connection to the server, so no extra port is needed.
+// When SERVER_HOST is empty the page talks to the server through the same
+// address it was loaded from (our nginx front door passes the connection on),
+// so the technician's sign-in travels with it and no extra port is needed.
 (function () {
   const SERVER_HOST = "";        // empty = same machine as this page
   const SIGNAL_PORT = 9099;      // CROSSDESK_SERVER_PORT on the server
   const STUN_PORT = 3478;        // COTURN_PORT on the server
   const here = window.location;
   const host = SERVER_HOST || here.hostname;
-  const singleEntry = !SERVER_HOST && here.port === "";
+  const singleEntry = !SERVER_HOST;
   const scheme = here.protocol === "http:" ? "ws" : "wss";
   window.CROSSDESK_CONFIG = {
     signalingUrl: singleEntry ? `${scheme}://${here.host}/` : `wss://${host}:${SIGNAL_PORT}`,
     iceServers: [{ urls: [`stun:${host}:${STUN_PORT}`] }],
+    // Connect with one-time tickets from the technician portal, not passwords.
+    vendideskTickets: true,
   };
 })();

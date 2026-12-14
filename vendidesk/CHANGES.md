@@ -68,3 +68,19 @@ desktop app), and the icon file names.
   server console (`/admin`) and its data (`/api/admin/`) are served only to a
   browser signed in with an admin account. The server console keeps its own
   login as well.
+
+## 2026-12-14 – Connect from "My devices" with tickets (VendiDesk Phase 4, step 5)
+
+- `portal/`: each online device in "My devices" has a Connect button
+  (opens `connect/?device=<id>`); the list refreshes every 15 seconds.
+- `web_client.js` (edits marked "VendiDesk"): with `vendideskTickets` set,
+  every connection attempt first fetches a one-time ticket from
+  `/api/portal/connect` and joins with it instead of a password; the page
+  connects automatically when opened from "My devices", then removes the
+  device ID from the address bar. Without the setting the original
+  password behaviour is unchanged.
+- `index.html`: the password field is removed.
+- `vendidesk-config.js`: the page always talks to the server through its own
+  address (our nginx), so the technician's sign-in travels with it;
+  `vendideskTickets: true`.
+- `tests/vendidesk_ticket_test.js`: ticket fetching, auto-connect, errors.

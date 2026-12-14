@@ -10,7 +10,7 @@
     <title>VendiDesk Web Client - remote desktop in your browser</title>
     <meta
       name="description"
-      content="VendiDesk Web Client is the VendiDesk remote desktop client for browsers. Connect with a device ID and password; supports WebRTC picture, mouse and keyboard control, and touch."
+      content="VendiDesk Web Client is the VendiDesk remote desktop client for browsers. Technicians connect to their assigned devices after signing in; supports WebRTC picture, mouse and keyboard control, and touch."
     />
     <meta
       name="keywords"
@@ -72,7 +72,7 @@
         <main class="connection-layout" aria-labelledby="connection-title">
           <div class="connection-intro">
             <h1 id="connection-title">Fast, secure <span>remote desktop.</span></h1>
-            <p>VendiDesk is cross-platform remote desktop software. Enter a device ID and password to connect.</p>
+            <p>VendiDesk is cross-platform remote desktop software. Choose a device on the <a href="../">My devices</a> page, or enter the ID of a device assigned to you.</p>
           </div>
           <section class="connection-panel" aria-label="Connect to a device">
             <div
@@ -95,20 +95,6 @@
                   placeholder="Enter the remote device ID"
                   autocomplete="off"
                   aria-describedby="connection-feedback"
-                  required
-                />
-              </div>
-              <div class="option">
-                <label for="transmission-pwd">Password</label>
-                <input
-                  id="transmission-pwd"
-                  type="password"
-                  value=""
-                  placeholder="Enter the 6-character password"
-                  autocomplete="current-password"
-                  aria-describedby="connection-feedback"
-                  minlength="6"
-                  maxlength="6"
                   required
                 />
               </div>

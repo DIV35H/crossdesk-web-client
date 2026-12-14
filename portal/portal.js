@@ -81,6 +81,7 @@
         $("admin-link").hidden = !(body && body.role === "admin");
         show("home");
         loadDevices();
+        startDeviceRefresh();
         break;
       default:
         csrf = "";
@@ -88,10 +89,23 @@
     }
   }
 
+  // Online status is refreshed every 15 seconds while the list is on screen.
+  let refreshTimer = 0;
+  function startDeviceRefresh() {
+    if (refreshTimer) return;
+    refreshTimer = window.setInterval(() => {
+      if (!$("home").hidden && document.visibilityState === "visible") loadDevices();
+    }, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (!$("home").hidden && document.visibilityState === "visible") loadDevices();
+    });
+  }
+
   async function loadDevices() {
     const list = $("devices");
     const result = await api("GET", "devices");
-    if (result.status !== 200) { list.replaceChildren(); return; }
+    if (result.status === 401) { enter(""); say(messages.not_signed_in); return; }
+    if (result.status !== 200) return;  // keep the last list on a passing hiccup
     const devices = result.body.devices || [];
     if (!devices.length) {
       const empty = document.createElement("li");
@@ -110,7 +124,18 @@
       const details = document.createElement("span");
       details.className = "hint small";
       details.textContent = [d.device_id, d.groups.join(", "), d.platform].filter(Boolean).join(" · ");
-      item.append(name, dot, details);
+      const side = document.createElement("span");
+      side.className = "device-actions";
+      side.append(dot);
+      if (d.online) {
+        const connect = document.createElement("a");
+        connect.className = "button small";
+        connect.href = "connect/?device=" + encodeURIComponent(d.device_id);
+        connect.textContent = "Connect";
+        connect.setAttribute("aria-label", "Connect to " + d.name);
+        side.append(connect);
+      }
+      item.append(name, side, details);
       return item;
     }));
   }
