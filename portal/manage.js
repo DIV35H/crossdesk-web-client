@@ -28,12 +28,34 @@
     not_enrolled: "That device is no longer in the library. Reloading.",
     unknown_technician: "One of the technicians no longer exists. Reloading.",
     unknown_group: "One of the groups no longer exists. Reloading.",
+    invalid_label: "Please enter a label (up to 100 characters).",
+    invalid_days: "A code can be valid for 1 to 90 days.",
+    invalid_uses: "A code can be used 1 to 1000 times.",
+    too_many_codes: "Too many active codes. Revoke some first.",
+    bad_request: "Please check the values and try again.",
   };
+  // Plain-language reasons in the connection log.
+  const reasonText = {
+    "ticket issued": "Pass issued, not used", "checking password": "Checking password",
+    ticket_unknown: "Unknown pass", ticket_already_used: "Pass already used", ticket_expired: "Pass expired",
+    ticket_for_other_device: "Pass for another device", account_disabled: "Account disabled",
+    account_changed: "Account changed (password or role reset)", not_signed_in_on_this_connection: "Not signed in on that connection",
+    not_assigned: "Device not assigned", password_not_allowed: "Password refused (library device)",
+    invite_not_allowed: "Temporary code refused (library device)", sign_in_required: "Sign-in required",
+    too_many_wrong_passwords: "Too many wrong passwords", password_verification_failed: "Wrong password",
+    password_record_unavailable: "Wrong password or code", invite_rejected: "Temporary code refused",
+    authentication_throttled: "Too many attempts (wait)", device_offline: "Device offline",
+    ticket_not_accepted: "Pass refused", member_query_password_not_allowed: "Password refused",
+    access_removed: "Access removed", device_removed_from_library: "Device taken out of the library",
+    device_now_in_library: "Device put into the library", policy_check_failed: "Server error",
+  };
+  const methodText = { ticket: "My devices", password: "Device password", invite: "Temporary code" };
   const actionNames = {
     create_account: "Added account", update_account: "Changed account", reset_password: "Set temporary password",
     reset_two_step: "Reset two-step sign-in", create_group: "Added group", update_group: "Changed group",
     delete_group: "Deleted group", enrol_device: "Enrolled device", update_device: "Changed device",
-    remove_device: "Removed device",
+    remove_device: "Removed device", create_enrol_code: "Created enrolment code",
+    revoke_enrol_code: "Revoked enrolment code",
   };
 
   // ------------------------------------------------------------ helpers
@@ -276,6 +298,135 @@
         () => api("POST", "admin/groups/delete", { id: g.id }))]);
   }
 
+  // ------------------------------------------------------------ enrolment codes
+  async function loadCodes() {
+    const result = await api("GET", "admin/enrol-codes");
+    if (result.status !== 200) { say(errorText(result.body, result.status)); return; }
+    const now = Date.now() / 1000;
+    const codes = result.body.codes;
+    $("codes-table").tBodies[0].replaceChildren(...(codes.length ? codes.map((c) => {
+      const state = c.revoked_at ? "Revoked" : c.expires_at <= now ? "Expired" : c.uses >= c.max_uses ? "Used up" : "Active";
+      return el("tr", { class: state === "Active" ? null : "muted" },
+        el("td", {}, el("strong", {}, c.label)),
+        el("td", {}, c.group_name || "–"),
+        el("td", {}, `${c.uses} of ${c.max_uses}`),
+        el("td", {}, when(c.expires_at)),
+        el("td", {}, `${when(c.created_at)} by ${c.created_by}`),
+        el("td", {}, state),
+        el("td", {}, state === "Active" ? el("button", { type: "button", class: "small secondary", on: { click: async () => {
+          if (!window.confirm(`Revoke the code “${c.label}”? PCs not yet installed with it will no longer be able to add themselves.`)) return;
+          const r = await api("POST", "admin/enrol-codes/revoke", { id: c.id });
+          if (r.status === 200) { say("Revoked.", true); loadCodes(); } else say(errorText(r.body, r.status));
+        } } }, "Revoke") : null));
+    }) : [el("tr", {}, el("td", { colspan: 7, class: "hint" }, "No codes yet."))]));
+  }
+  $("add-code").addEventListener("click", async () => {
+    if (!data.groups.length) await load();
+    const label = textField("Label, for example “Suva branch roll-out”", "", { required: true });
+    const days = selectField("Valid for", "7", [["1", "1 day"], ["7", "7 days"], ["30", "30 days"], ["90", "90 days"]]);
+    const uses = textField("Number of PCs (1–1000)", "10", { required: true, max: 4, inputmode: "numeric", pattern: "[0-9]{1,4}" });
+    const group = selectField("Put the PCs into the group", "0", [["0", "No group"], ...data.groups.map((g) => [String(g.id), g.name])]);
+    openEditor("Create an enrolment code", [label.node, days.node, uses.node, group.node], async () => {
+      const result = await api("POST", "admin/enrol-codes/create", { label: label.get(), days: Number(days.get()),
+        max_uses: Number(uses.get()), group_id: Number(group.get()) });
+      if (result.status !== 200) return result;
+      // Show the code once, in the dialog; it cannot be shown again.
+      const code = result.body.code;
+      $("editor").close();
+      openEditor("Your new enrolment code", [
+        el("p", {}, "Copy it now. It will not be shown again."),
+        el("p", { class: "code-display mono" }, code),
+        el("p", { class: "hint" }, "Silent install with it:"),
+        el("p", { class: "mono small" }, `crossdesk-win-x64-1.7.10.exe /S /ENROL=${code}`),
+      ], async () => ({ status: 200 }));
+      $("editor-cancel").hidden = true;
+      $("editor-save").textContent = "I have copied it";
+      $("editor").addEventListener("close", () => { $("editor-cancel").hidden = false; $("editor-save").textContent = "Save"; loadCodes(); }, { once: true });
+      return null;
+    });
+  });
+
+  // ------------------------------------------------------------ connection log
+  let logBefore = 0;
+  function logQuery() {
+    const params = [];
+    const username = $("log-username").value.trim(), device = $("log-device").value.trim();
+    if (username) params.push("username=" + encodeURIComponent(username));
+    if (device) params.push("device=" + encodeURIComponent(device));
+    if ($("log-outcome").value) params.push("outcome=" + $("log-outcome").value);
+    const day = (value, add) => {
+      const parts = value.split("-").map(Number);
+      return Math.floor(new Date(parts[0], parts[1] - 1, parts[2] + add).getTime() / 1000);
+    };
+    if ($("log-from").value) params.push("from=" + day($("log-from").value, 0));
+    if ($("log-to").value) params.push("to=" + day($("log-to").value, 1));
+    return params;
+  }
+  const outcomeText = (e) => e.outcome === "connected" ? "Connected" : e.outcome === "refused"
+    ? "Refused: " + (reasonText[e.reason] || e.reason) : reasonText[e.reason] || "Allowed";
+  const sessionText = (e) => !e.connected_at ? "–" : !e.ended_at ? "Still open (or not reported)"
+    : `${when(e.connected_at)} → ${when(e.ended_at)}` + (e.end_reason ? ` (ended: ${reasonText[e.end_reason] || e.end_reason})` : "");
+  async function fetchLog(before, limit) {
+    const params = logQuery();
+    if (before) params.push("before=" + before);
+    params.push("limit=" + limit);
+    return api("GET", "admin/connections?" + params.join("&"));
+  }
+  async function loadLog(more) {
+    const result = await fetchLog(more ? logBefore : 0, 200);
+    if (result.status !== 200) { say(errorText(result.body, result.status)); return; }
+    const rows = result.body.entries.map((e) => el("tr", { class: e.outcome === "refused" ? "muted" : null },
+      el("td", {}, when(e.at)),
+      el("td", { class: "mono" }, e.username || "– (not signed in)"),
+      el("td", {}, e.device_name ? `${e.device_name} ` : "", el("span", { class: "mono" }, e.device_id)),
+      el("td", {}, methodText[e.method] || "My devices"),
+      el("td", {}, outcomeText(e)),
+      el("td", { class: "small" }, sessionText(e)),
+      el("td", { class: "mono" }, e.source)));
+    const body = $("log-table").tBodies[0];
+    if (more) body.append(...rows); else body.replaceChildren(...rows);
+    if (!more && !rows.length) body.replaceChildren(el("tr", {}, el("td", { colspan: 7, class: "hint" }, "Nothing found.")));
+    const entries = result.body.entries;
+    logBefore = entries.length ? entries[entries.length - 1].id : 0;
+    $("log-more").hidden = entries.length < 200;
+  }
+  $("log-filter").addEventListener("submit", (event) => { event.preventDefault(); loadLog(false); });
+  $("log-more").addEventListener("click", () => loadLog(true));
+  // A spreadsheet cell must never start like a formula (=, +, -, @).
+  const csvCell = (value) => {
+    let text = value == null ? "" : String(value);
+    if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+  const isoTime = (t) => (t ? new Date(t * 1000).toISOString() : "");
+  $("log-export").addEventListener("click", async () => {
+    $("log-export").disabled = true;
+    try {
+      const lines = [["Time (UTC)", "Technician", "Device ID", "Device name", "How", "Outcome", "Reason",
+        "Connected (UTC)", "Ended (UTC)", "Ended because", "From address", "Client ID"].map(csvCell).join(",")];
+      let before = 0, total = 0;
+      for (let page = 0; page < 40; page++) {  // at most 20,000 rows per export
+        const result = await fetchLog(before, 500);
+        if (result.status !== 200) { say(errorText(result.body, result.status)); return; }
+        for (const e of result.body.entries) {
+          lines.push([isoTime(e.at), e.username, e.device_id, e.device_name, methodText[e.method] || "My devices",
+            e.outcome, reasonText[e.reason] || e.reason, isoTime(e.connected_at), isoTime(e.ended_at),
+            reasonText[e.end_reason] || e.end_reason, e.source, e.client_id].map(csvCell).join(","));
+        }
+        total += result.body.entries.length;
+        if (result.body.entries.length < 500) break;
+        before = result.body.entries[result.body.entries.length - 1].id;
+      }
+      const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+      const link = el("a", { href: URL.createObjectURL(blob), download: `vendidesk-connections-${new Date().toISOString().slice(0, 10)}.csv` });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      say(`Exported ${total} entries.`, true);
+    } finally { $("log-export").disabled = false; }
+  });
+
   // ------------------------------------------------------------ audit
   async function loadAudit(more) {
     const result = await api("GET", "admin/audit" + (more && auditBefore ? "?before=" + auditBefore : ""));
@@ -296,9 +447,12 @@
   for (const tab of document.querySelectorAll("[data-tab]")) {
     tab.addEventListener("click", () => {
       for (const other of document.querySelectorAll("[data-tab]")) other.classList.toggle("active", other === tab);
-      for (const name of ["devices", "technicians", "groups", "audit"]) $("tab-" + name).hidden = name !== tab.dataset.tab;
+      for (const name of ["devices", "technicians", "groups", "codes", "log", "audit"]) $("tab-" + name).hidden = name !== tab.dataset.tab;
       say("");
-      if (tab.dataset.tab === "audit") loadAudit(false); else load();
+      if (tab.dataset.tab === "audit") loadAudit(false);
+      else if (tab.dataset.tab === "codes") loadCodes();
+      else if (tab.dataset.tab === "log") loadLog(false);
+      else load();
     });
   }
   $("signout").addEventListener("click", async () => {

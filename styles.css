@@ -1085,3 +1085,10 @@ select:focus {
 .keyboard-close-btn { min-width: 28px; width: 28px; height: 28px; padding: 0; font-size: 20px; }
 .keyboard-layout { max-height: calc(var(--keyboard-height, 100dvh) - 60px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .keyboard-row { flex-shrink: 0; }
+
+/* VendiDesk (step 6): note beside the optional password label */
+.optional-note {
+  font-weight: normal;
+  opacity: 0.7;
+  font-size: 0.9em;
+}

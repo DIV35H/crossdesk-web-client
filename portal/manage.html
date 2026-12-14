@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>VendiDesk – Administration</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="portal.css?v=3">
+  <link rel="stylesheet" href="portal.css?v=4">
 </head>
 <body class="wide">
   <header class="topbar">
@@ -19,6 +19,8 @@
       <button type="button" data-tab="devices" class="active">Devices</button>
       <button type="button" data-tab="technicians">Technicians</button>
       <button type="button" data-tab="groups">Groups</button>
+      <button type="button" data-tab="codes">Enrolment codes</button>
+      <button type="button" data-tab="log">Connection log</button>
       <button type="button" data-tab="audit">Admin history</button>
     </nav>
     <span class="who"><span id="who"></span> · <a href="./">My devices</a> · <a href="admin" rel="noopener">Server console</a> · <button type="button" class="link inline" id="signout">Sign out</button></span>
@@ -68,6 +70,39 @@
       </table>
     </section>
 
+    <section id="tab-codes" hidden>
+      <div class="row-head">
+        <h1>Enrolment codes</h1>
+        <button type="button" id="add-code">Create a code</button>
+      </div>
+      <p class="hint">Give a code to the installer and each PC adds itself to the library, named after the computer, and to the code's group. Example: <span class="mono">crossdesk-win-x64-1.7.10.exe /S /ENROL=K7Q2-M9XD-4HTR</span> (the VendiDesk installer). The code is shown only once, when you create it. Revoke codes you no longer need.</p>
+      <table class="grid" id="codes-table">
+        <thead><tr><th>Label</th><th>Group</th><th>Used</th><th>Expires</th><th>Created</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="tab-log" hidden>
+      <h1>Connection log</h1>
+      <p class="hint">Who connected to which device, when, and how; refused attempts too. Kept for one year.</p>
+      <form id="log-filter" class="filters">
+        <label class="field">Technician <input id="log-username" maxlength="64" autocomplete="off" spellcheck="false" placeholder="user name"></label>
+        <label class="field">Device ID <input id="log-device" maxlength="9" inputmode="numeric" autocomplete="off" placeholder="9 digits"></label>
+        <label class="field">Outcome <select id="log-outcome"><option value="">Any</option><option value="connected">Connected</option><option value="refused">Refused</option><option value="allowed">Allowed, not used</option></select></label>
+        <label class="field">From <input id="log-from" type="date"></label>
+        <label class="field">To <input id="log-to" type="date"></label>
+        <div class="actions">
+          <button type="submit">Show</button>
+          <button type="button" class="secondary" id="log-export">Export (CSV)</button>
+        </div>
+      </form>
+      <table class="grid" id="log-table">
+        <thead><tr><th>When</th><th>Technician</th><th>Device</th><th>How</th><th>Outcome</th><th>Session</th><th>From</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" class="secondary" id="log-more" hidden>Show older</button>
+    </section>
+
     <section id="tab-audit" hidden>
       <h1>Admin history</h1>
       <p class="hint">Every change made on these pages, newest first.</p>
@@ -92,6 +127,6 @@
     </form>
   </dialog>
 
-  <script src="manage.js?v=1"></script>
+  <script src="manage.js?v=2"></script>
 </body>
 </html>

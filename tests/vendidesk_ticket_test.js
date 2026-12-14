@@ -13,7 +13,8 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(setIm
 const TICKET_A = "ticket:" + "a".repeat(64);
 const TICKET_B = "ticket:" + "b".repeat(64);
 
-function createClient({ search = "?device=123456789", connectReplies = [], sessionStatus = 200 } = {}) {
+function createClient({ search = "?device=123456789", connectReplies = [], sessionStatus = 200,
+                        passwordField = false } = {}) {
   const messages = [];
   const requests = [];
   const assigned = [];
@@ -29,6 +30,8 @@ function createClient({ search = "?device=123456789", connectReplies = [], sessi
     "connection-feedback": element(),
     connect: element(), disconnect: element(), media: element(),
   };
+  // Step 6: optional "password or temporary code" field.
+  if (passwordField) elements["transmission-pwd"] = element("");
   class MockSocket extends EventTarget {
     static OPEN = 1;
     static CONNECTING = 0;
@@ -155,4 +158,46 @@ test("a refused join explains it without mentioning passwords", async () => {
                      request_id: String(c.joins()[0].request_id), reason: "Incorrect password",
                      error_code: "AUTHENTICATION_FAILED" });
   assert.match(c.elements["connection-feedback"].textContent, /Not allowed/);
+});
+
+// ---- Step 6: temporary access with the device's password or code.
+
+async function typeAndConnect(value) {
+  const c = createClient({ search: "", passwordField: true });
+  c.elements["transmission-id"].value = "987654321";
+  c.elements["transmission-pwd"].value = value;
+  c.window.connect();
+  await settle();
+  return c;
+}
+
+test("temporary access: a 6-character device password is sent as before, with no ticket", async () => {
+  const c = await typeAndConnect("ab12CD");
+  assert.equal(c.requests.filter(({ url }) => url === "/api/portal/connect").length, 0);
+  assert.deepEqual(c.joins().map(({ transmission_id }) => transmission_id), ["987654321@ab12CD"]);
+});
+
+test("temporary access: the app's temporary code is sent as an invite, normalised", async () => {
+  const c = await typeAndConnect("abcd-ef23");
+  assert.deepEqual(c.joins().map(({ transmission_id }) => transmission_id), ["987654321@invite:ABCDEF23"]);
+});
+
+test("temporary access: anything else is not sent", async () => {
+  for (const bad of ["12345", "abcd-ef2", "ABCD-EF20", "1234567"]) {
+    const c = await typeAndConnect(bad);
+    assert.equal(c.joins().length, 0, bad);
+  }
+});
+
+test("temporary access: an empty box still uses a ticket", async () => {
+  const c = await typeAndConnect("");
+  assert.equal(c.joins().length, 1);
+  assert.equal(c.joins()[0].transmission_id, `987654321@${TICKET_A}`);
+});
+
+test("temporary access: a refusal says to check the password or code", async () => {
+  const c = await typeAndConnect("ab12CD");
+  c.socket.receive({ type: "user_join_transmission", status: "failed", transmission_id: "987654321",
+                     request_id: String(c.joins()[0].request_id), error_code: "AUTHENTICATION_FAILED" });
+  assert.match(c.elements["connection-feedback"].textContent, /Check the password or code/);
 });

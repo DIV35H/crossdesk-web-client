@@ -954,6 +954,7 @@ let vendiDeskAutoDevice = (() => {
 })();
 if (VENDIDESK_TICKETS && vendiDeskAutoDevice && elements.transmissionIdInput) {
   elements.transmissionIdInput.value = vendiDeskAutoDevice;
+  if (elements.transmissionPwdInput) elements.transmissionPwdInput.value = "";
 }
 
 function vendiDeskAutoConnect() {
@@ -966,16 +967,39 @@ function vendiDeskAutoConnect() {
   connect();
 }
 
+// VendiDesk temporary access (step 6): for a device that is not in the
+// technician's list, the device's 6-character password or the 8-character
+// temporary code shown by the VendiDesk app (XXXX-XXXX). Empty means "use a
+// connect ticket". The server accepts these only from a signed-in technician
+// and logs them under their name.
+const VENDIDESK_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+function vendiDeskTemporaryCredential() {
+  const text = (elements.transmissionPwdInput?.value || "").trim();
+  if (!text) return { empty: true };
+  if (text.length === 8 || (text.length === 9 && text[4] === "-")) {
+    const code = text.replace("-", "").toUpperCase();
+    if (code.length === 8 && [...code].every((c) => VENDIDESK_CODE_ALPHABET.includes(c))) {
+      return { credential: `invite:${code}` };
+    }
+  }
+  if (text.length === 6) return { credential: text };
+  return { invalid: true };
+}
+
 function isConnectionFormValid() {
   return (
     getNormalizedTransmissionId().length > 0 &&
-    (VENDIDESK_TICKETS || getNormalizedTransmissionPwd().length === 6)
+    (VENDIDESK_TICKETS
+      ? !vendiDeskTemporaryCredential().invalid
+      : getNormalizedTransmissionPwd().length === 6)
   );
 }
 
 function validateConnectionForm(showFeedback = true) {
   const hasTransmissionId = getNormalizedTransmissionId().length > 0;
-  const hasValidPassword = VENDIDESK_TICKETS || getNormalizedTransmissionPwd().length === 6;
+  const hasValidPassword = VENDIDESK_TICKETS
+    ? !vendiDeskTemporaryCredential().invalid
+    : getNormalizedTransmissionPwd().length === 6;
 
   elements.transmissionIdInput?.setAttribute(
     "aria-invalid",
@@ -990,7 +1014,9 @@ function validateConnectionForm(showFeedback = true) {
     if (!hasTransmissionId) {
       setConnectionFeedback("Please enter the remote device ID", "error");
     } else if (!hasValidPassword) {
-      setConnectionFeedback("Please enter the 6-character password", "error");
+      setConnectionFeedback(VENDIDESK_TICKETS
+        ? "Enter the 6-character password or the 8-character temporary code, or leave it empty"
+        : "Please enter the 6-character password", "error");
     }
   }
 
@@ -1301,10 +1327,13 @@ function handleSignalingMessage(message) {
           errorMessage = "The service is busy. Please try again later";
         } else if (message.reason === "No such transmission id") {
           errorMessage = "No such device";
-        } else if (message.reason === "Incorrect password") {
-          errorMessage = VENDIDESK_TICKETS
-            ? "Not allowed. The device may no longer be assigned to you, or your sign-in has expired. Reload the page and try again"
-            : "Incorrect password";
+        } else if (message.reason === "Incorrect password" ||
+                   (VENDIDESK_TICKETS && message.error_code === "AUTHENTICATION_FAILED")) {
+          errorMessage = !VENDIDESK_TICKETS
+            ? "Incorrect password"
+            : connectionSession?.temporary
+              ? "Not allowed. Check the password or code. Devices in your list need no password: use Connect on the My devices page"
+              : "Not allowed. The device may no longer be assigned to you, or your sign-in has expired. Reload the page and try again";
         }
         failConnection(errorMessage);
       }
@@ -1810,6 +1839,14 @@ function connect() {
   if (elements.connectingMessageText) {
     elements.connectingMessageText.textContent = "Connecting...";
   }
+  const temporary = VENDIDESK_TICKETS ? vendiDeskTemporaryCredential() : null;
+  if (temporary?.credential) {
+    // VendiDesk: temporary access with the device's password or code.
+    connectionSession.credential = temporary.credential;
+    connectionSession.temporary = true;
+    sendJoinAndWait();
+    return;
+  }
   if (VENDIDESK_TICKETS) {
     // VendiDesk: a fresh one-time ticket for every attempt.
     const session = connectionSession;
@@ -2027,7 +2064,7 @@ if (elements.connectionForm) {
   });
 }
 
-if (elements.transmissionIdInput && elements.transmissionPwdInput && !VENDIDESK_TICKETS) {
+if (elements.transmissionIdInput && elements.transmissionPwdInput) {
   const onConnectionInput = () => {
     clearConnectionFieldErrors();
     if (
@@ -2046,9 +2083,12 @@ if (elements.transmissionIdInput && elements.transmissionPwdInput && !VENDIDESK_
     setConnectionFeedback("Please enter the remote device ID", "error");
   });
   elements.transmissionPwdInput.addEventListener("blur", () => {
-    if (getNormalizedTransmissionPwd().length === 6) return;
+    if (VENDIDESK_TICKETS ? !vendiDeskTemporaryCredential().invalid
+                          : getNormalizedTransmissionPwd().length === 6) return;
     elements.transmissionPwdInput.setAttribute("aria-invalid", "true");
-    setConnectionFeedback("Please enter the 6-character password", "error");
+    setConnectionFeedback(VENDIDESK_TICKETS
+      ? "Enter the 6-character password or the 8-character temporary code, or leave it empty"
+      : "Please enter the 6-character password", "error");
   });
 }
 

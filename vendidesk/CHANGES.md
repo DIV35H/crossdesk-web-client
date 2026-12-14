@@ -84,3 +84,20 @@ desktop app), and the icon file names.
   address (our nginx), so the technician's sign-in travels with it;
   `vendideskTickets: true`.
 - `tests/vendidesk_ticket_test.js`: ticket fetching, auto-connect, errors.
+
+## 2026-12-14 – Temporary access (VendiDesk Phase 4, step 6)
+
+- `index.html`, `web_client.js` (marked "VendiDesk"): an optional
+  "Password or temporary code" box for devices that are not in the
+  technician's list. Empty: a one-time ticket as before. A 6-character
+  device password or the app's 8-character temporary code (sent as an
+  invite) is checked by the server, which accepts it only for devices outside
+  the library and logs it under the signed-in technician.
+- `tests/vendidesk_ticket_test.js`: 5 more tests.
+
+## 2026-12-14 – Enrolment codes and connection log pages (VendiDesk Phase 4, step 7)
+
+- `portal/manage.html`, `manage.js`: new tabs "Enrolment codes" (create,
+  shown once with the silent-install command; list; revoke) and
+  "Connection log" (filters; "Show older"; CSV export of up to 20,000
+  entries, with cells that could start a spreadsheet formula made harmless).
