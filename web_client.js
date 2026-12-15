@@ -1367,7 +1367,7 @@ function handleSignalingMessage(message) {
           errorMessage = !VENDIDESK_TICKETS
             ? "Incorrect password"
             : connectionSession?.temporary
-              ? "Not allowed. Check the password or code. Devices in your list need no password: use Connect on the My devices page"
+              ? "Not allowed. Check the device ID and the password or code, and try again"
               : "Not allowed. The device may no longer be assigned to you, or your sign-in has expired. Reload the page and try again";
         }
         failConnection(errorMessage);

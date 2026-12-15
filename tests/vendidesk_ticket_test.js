@@ -202,7 +202,7 @@ test("temporary access: a refusal says to check the password or code", async () 
   const c = await typeAndConnect("ab12CD");
   c.socket.receive({ type: "user_join_transmission", status: "failed", transmission_id: "987654321",
                      request_id: String(c.joins()[0].request_id), error_code: "AUTHENTICATION_FAILED" });
-  assert.match(c.elements["connection-feedback"].textContent, /Check the password or code/);
+  assert.match(c.elements["connection-feedback"].textContent, /the password or code/);
 });
 
 // ---- "Temporary devices" on the portal home page hands over through session storage.

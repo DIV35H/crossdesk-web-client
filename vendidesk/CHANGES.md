@@ -120,3 +120,8 @@ desktop app), and the icon file names.
   shown there. Opening the web client without a device also goes home.
 - `portal/portal.js`: shows "Session ended: <reason>" from the web client.
 - `tests/vendidesk_ticket_test.js`: 3 more tests.
+
+## 2026-12-15 – Wording: library devices accept passwords
+
+- `index.html`, `portal/index.html`, `web_client.js`: texts no longer say
+  that devices in the technician's list refuse passwords.
