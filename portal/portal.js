@@ -24,6 +24,9 @@
 
   function show(view) {
     for (const name of views) $(name).hidden = name !== view;
+    // VendiDesk: the licence link is shown only after sign-in, not on the
+    // sign-in screens (owner's request, 2026-12-15).
+    $("footer").hidden = !["home", "download", "change-password-active"].includes(view);
     const first = $(view).querySelector("input:not([hidden])");
     if (first) first.focus();
   }

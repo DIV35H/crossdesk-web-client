@@ -173,3 +173,10 @@ desktop app), and the icon file names.
   is mounted read-only and kept between deploys.
 - New `vendidesk/deploy/publish-installer.sh`: puts an installer on the page
   (keeps the newest two).
+
+## 2026-12-15 – No licence link on the sign-in screens
+
+- `portal/index.html`, `portal/portal.js`: the "Licence and source code"
+  footer is shown only after sign-in (home, download, change password). The
+  licence and notice files are still served (`/LICENSE`, `/NOTICE.md`,
+  `/connect/LICENSE`) and the source stays on GitHub.
