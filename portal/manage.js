@@ -337,7 +337,7 @@
         el("p", {}, "Copy it now. It will not be shown again."),
         el("p", { class: "code-display mono" }, code),
         el("p", { class: "hint" }, "Silent install with it:"),
-        el("p", { class: "mono small" }, `crossdesk-win-x64-1.7.10.exe /S /ENROL=${code}`),
+        el("p", { class: "mono small" }, `VendiDesk-setup.exe /S /ENROL=${code}`),
       ], async () => ({ status: 200 }));
       $("editor-cancel").hidden = true;
       $("editor-save").textContent = "I have copied it";

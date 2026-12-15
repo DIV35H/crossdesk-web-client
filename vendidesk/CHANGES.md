@@ -132,3 +132,11 @@ desktop app), and the icon file names.
   connect tickets on, the connection form is never shown; a "Connecting…" /
   "Returning to VendiDesk…" screen is shown instead while a session starts
   or ends. Without tickets the original form is unchanged.
+
+## 2026-12-15 – CrossDesk name removed from the pages
+
+- `portal/index.html` footer and the `index.html` link now read "Licence and
+  source code" / "Licence" and point to `vendidesk/NOTICE.md`, which still
+  states that this is a modified version of CrossDesk Web Client (LGPL-3.0).
+- `portal/manage.html`, `portal/manage.js`: installer example renamed.
+- `web_client.js`: console labels `[CrossDesk]` -> `[VendiDesk]`.
