@@ -58,7 +58,7 @@
     <link rel="manifest" href="manifest.json" />
 
     <link rel="stylesheet" href="file_manager.css?v=2026.12.10.1">
-    <link rel="stylesheet" href="styles.css?v=2026.12.14.1" />
+    <link rel="stylesheet" href="styles.css?v=2026.12.15.1" />
     <script
       src="vendor/adapter-9.0.1.min.js"
       onload="console.info('[VendiDesk] Loaded WebRTC adapter from local: vendor/adapter-9.0.1.min.js');"
@@ -68,7 +68,13 @@
   <body>
     <div class="app-container" data-nosnippet>
       <!-- Connection settings overlay (shown when not connected) -->
-      <div id="connection-overlay" class="connection-overlay">
+      <!-- VendiDesk: shown while connecting or returning to the home page,
+           instead of the connection form (sessions start from the portal). -->
+      <div id="vendidesk-busy" class="vendidesk-busy" role="status" aria-live="polite">
+        <div class="connecting-spinner"></div>
+        <span id="vendidesk-busy-text">Connecting…</span>
+      </div>
+      <div id="connection-overlay" class="connection-overlay" style="display: none">
         <main class="connection-layout" aria-labelledby="connection-title">
           <div class="connection-intro">
             <h1 id="connection-title">Fast, secure <span>remote desktop.</span></h1>
@@ -384,7 +390,7 @@
     <script src="file_manager.js?v=2026.12.10.1"></script>
     <script src="clipboard.js?v=2026.12.10.1"></script>
     <script src="display_resolutions.js?v=2026.12.10.1"></script>
-    <script src="web_client.js?v=2026.12.15.4"></script>
+    <script src="web_client.js?v=2026.12.15.5"></script>
     <script src="session_controls.js?v=2026.12.10.1"></script>
   </body>
 </html>

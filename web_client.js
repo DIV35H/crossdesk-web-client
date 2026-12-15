@@ -20,6 +20,8 @@ const elements = {
   connectionOverlay: document.getElementById("connection-overlay"),
   connectedOverlay: document.getElementById("connected-overlay"),
   connectingOverlay: document.getElementById("connecting-overlay"),
+  vendideskBusy: document.getElementById("vendidesk-busy"),  // VendiDesk
+  vendideskBusyText: document.getElementById("vendidesk-busy-text"),
   connectingMessageText: document.getElementById("connecting-message-text"),
   retryVideo: document.getElementById("retry-video"),
   connectionStatusLed: document.getElementById("connection-status-led"),
@@ -942,6 +944,13 @@ async function fetchVendiDeskTicket(deviceId) {
   }
 }
 
+// VendiDesk: without connect tickets (original behaviour) the form is the
+// page; with them, the page only shows a waiting screen around a session.
+if (!VENDIDESK_TICKETS) {
+  if (elements.vendideskBusy) elements.vendideskBusy.style.display = "none";
+  if (elements.connectionOverlay) elements.connectionOverlay.style.display = "flex";
+}
+
 // VendiDesk: "Connect" on the My devices page opens connect/?device=<id>;
 // connect once, as soon as the page is signed in to the server.
 let vendiDeskAutoDevice = (() => {
@@ -1862,6 +1871,7 @@ function connect() {
   if (elements.connectionOverlay) {
     elements.connectionOverlay.style.display = "none";
   }
+  if (elements.vendideskBusy) elements.vendideskBusy.style.display = "none";  // VendiDesk
   if (elements.connectedOverlay) {
     elements.connectedOverlay.style.display = "block";
     window.CrossDeskSessionControls?.start();
@@ -1925,7 +1935,12 @@ function disconnect(options) {
   elements.connectBtn.style.display = "inline-block";
   elements.media.style.display = "none";
   // Show connection overlay, hide connected overlay
-  if (elements.connectionOverlay) {
+  // VendiDesk: never show the form; show "Returning…" while going home.
+  if (VENDIDESK_TICKETS && elements.vendideskBusy) {
+    if (elements.vendideskBusyText)
+      elements.vendideskBusyText.textContent = stayOnPage ? "Reconnecting…" : "Returning to VendiDesk…";
+    elements.vendideskBusy.style.display = "flex";
+  } else if (elements.connectionOverlay) {
     elements.connectionOverlay.style.display = "flex";
   }
   if (elements.connectedOverlay) {

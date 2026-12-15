@@ -125,3 +125,10 @@ desktop app), and the icon file names.
 
 - `index.html`, `portal/index.html`, `web_client.js`: texts no longer say
   that devices in the technician's list refuse passwords.
+
+## 2026-12-15 – No flash of the connection form
+
+- `index.html`, `styles.css`, `web_client.js` (marked "VendiDesk"): with
+  connect tickets on, the connection form is never shown; a "Connecting…" /
+  "Returning to VendiDesk…" screen is shown instead while a session starts
+  or ends. Without tickets the original form is unchanged.

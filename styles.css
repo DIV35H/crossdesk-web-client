@@ -1092,3 +1092,19 @@ select:focus {
   opacity: 0.7;
   font-size: 0.9em;
 }
+
+/* VendiDesk: waiting screen shown instead of the connection form */
+.vendidesk-busy {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #eef3fa;
+  color: #19365b;
+  font-size: 1.05rem;
+}
+.vendidesk-busy .connecting-spinner { border-color: rgba(37, 83, 151, 0.25); border-top-color: #255397; }
