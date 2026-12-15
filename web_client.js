@@ -977,6 +977,9 @@ if (VENDIDESK_TICKETS && !vendiDeskAutoDevice) {
       }
     }
   } catch (error) {}
+  // VendiDesk: nothing to connect to (page opened directly, reloaded, or an
+  // expired hand-off): the technician starts from the portal home page.
+  if (!vendiDeskAutoDevice) vendiDeskGoHome("");
 }
 
 function vendiDeskAutoConnect() {
@@ -1262,8 +1265,18 @@ function startIceDisconnectedTimeout(peer) {
 function failConnection(message) {
   if (!isConnectionSessionActive) return;
   pc?.crossdeskIceDiagnostics?.event("failure");
-  disconnect();
+  disconnect({ notice: message });
   setConnectionFeedback(message, "error");
+}
+
+// VendiDesk: technicians start every session from the portal home page, so
+// when a session ends (or fails) they go back there; the reason, if any, is
+// shown on that page. Text is ours, carried in this tab's session storage.
+function vendiDeskGoHome(notice) {
+  try {
+    if (notice) window.sessionStorage.setItem("vendidesk_notice", String(notice).slice(0, 300));
+  } catch (error) {}
+  window.location.replace("../");
 }
 
 function handleSignalingMessage(message) {
@@ -1897,8 +1910,10 @@ function sendJoinAndWait() {
   startConnectionTimeout();
 }
 
-function disconnect() {
+function disconnect(options) {
   if (!elements.connectBtn || !elements.disconnectBtn || !elements.media) return;
+  const stayOnPage = options?.stay === true;  // VendiDesk: only "retry video"
+  const notice = typeof options?.notice === "string" ? options.notice : "";
   control?.setDataChannel(null);
   isConnectionSessionActive = false;
   reportSession();
@@ -1938,6 +1953,7 @@ function disconnect() {
   updateStatusLed(elements.connectionStatusLed, false, true);
   updateStatusLed(elements.connectedStatusLed, false, false);
   updateConnectAvailability();
+  if (VENDIDESK_TICKETS && !stayOnPage) vendiDeskGoHome(notice);  // VendiDesk
 }
 
 function waitForDisplayFrame(peer, track, index) {
@@ -2115,12 +2131,12 @@ if (elements.transmissionIdInput && elements.transmissionPwdInput) {
 }
 
 if (elements.disconnectBtn) {
-  elements.disconnectBtn.addEventListener("click", disconnect);
+  elements.disconnectBtn.addEventListener("click", () => disconnect());
 }
 
 elements.retryVideo?.addEventListener("click", () => {
   if (!pc?.crossdeskQos?.frameTimedOut || !isConnectionSessionActive) return;
-  disconnect();
+  disconnect({ stay: true });
   connect();
 });
 
@@ -2152,11 +2168,11 @@ window.CrossDeskSession = {
         elements.displaySelect?.value !== String(displayId)) return false;
     return resolutions?.request(displayId, displayKey, mode) || false;
   },
-  disconnect,
+  disconnect: () => disconnect(),
 };
 
 window.connect = connect;
-window.disconnect = disconnect;
+window.disconnect = disconnect;  // called without arguments
 window.setDisplayId = setDisplayId;
 
 function isEditableTarget(target) {

@@ -112,3 +112,11 @@ desktop app), and the icon file names.
   the home page through the browser tab's session storage, never the address
   bar; uses them once, deletes them straight away, ignores them after 60 s.
 - `tests/vendidesk_ticket_test.js`: 2 more tests.
+
+## 2026-12-15 – Back to the home page after a session
+
+- `web_client.js` (marked "VendiDesk"): when a session ends, fails or is
+  refused, the technician goes back to the portal home page; the reason is
+  shown there. Opening the web client without a device also goes home.
+- `portal/portal.js`: shows "Session ended: <reason>" from the web client.
+- `tests/vendidesk_ticket_test.js`: 3 more tests.

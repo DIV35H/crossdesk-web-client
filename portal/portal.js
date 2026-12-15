@@ -75,11 +75,12 @@
       case "totp_setup": show("totp-setup"); startSetup(); break;
       case "totp": show("totp"); break;
       case "active":
-        if (wantsWebClient()) { window.location.replace("connect/"); return; }
+        if (wantsWebClient()) window.history.replaceState(null, "", window.location.pathname);  // VendiDesk: start from home
         $("display-name").textContent = (body && body.display_name) || username;
         $("signed-in-as").textContent = username;
         $("admin-link").hidden = !(body && body.role === "admin");
         show("home");
+        showSessionNotice();
         loadDevices();
         startDeviceRefresh();
         break;
@@ -139,6 +140,17 @@
     $("temp-secret").value = "";
     window.location.href = "connect/?temporary=1";
   });
+
+  // Why the last session ended, left by the web client in this tab's session
+  // storage (our own text; shown with textContent).
+  function showSessionNotice() {
+    let notice = "";
+    try {
+      notice = sessionStorage.getItem("vendidesk_notice") || "";
+      sessionStorage.removeItem("vendidesk_notice");
+    } catch (error) {}
+    if (notice) say("Session ended: " + notice.slice(0, 300));
+  }
 
   async function loadDevices() {
     const list = $("devices");

@@ -18,6 +18,7 @@ function createClient({ search = "?device=123456789", connectReplies = [], sessi
   const messages = [];
   const requests = [];
   const assigned = [];
+  const replaced = [];
   const timers = new Map();
   let nextTimer = 0;
   const element = (value = "") => ({
@@ -61,7 +62,8 @@ function createClient({ search = "?device=123456789", connectReplies = [], sessi
   const window = {
     CrossDeskControl: { setDataChannel() {} },
     CROSSDESK_CONFIG: { signalingUrl: "wss://example.test/", vendideskTickets: true },
-    location: { search, pathname: "/connect/", assign: (url) => assigned.push(url) },
+    location: { search, pathname: "/connect/", assign: (url) => assigned.push(url),
+                replace: (url) => replaced.push(url) },
     history: { replaceState() {} },
     sessionStorage: storage,
   };
@@ -80,7 +82,7 @@ function createClient({ search = "?device=123456789", connectReplies = [], sessi
   socket.dispatchEvent(new Event("open"));
   socket.receive({ type: "login", user_id: "web-123", join_delivery_version: 1 });
   return {
-    window, socket, messages, requests, elements, assigned,
+    window, socket, messages, requests, elements, assigned, replaced,
     joins: () => messages.filter(({ type }) => type === "join_transmission"),
     runTimers() { for (const [id, callback] of [...timers]) { timers.delete(id); callback(); } },
   };
@@ -237,4 +239,34 @@ test("temporary hand-off: old, malformed or missing data does nothing", async ()
     assert.equal(c.joins().length, 0, JSON.stringify(entry));
     assert.equal(storage.data.size, 0);
   }
+});
+
+// ---- Back to the portal home page.
+
+test("opening the web client without a device goes back to the home page", () => {
+  const c = createClient({ search: "", passwordField: true });
+  assert.deepEqual(c.replaced, ["../"]);
+});
+
+test("ending a session goes back to the home page; a failure leaves its reason", async () => {
+  const storage = memoryStorage(null);
+  const c = createClient({ storage });
+  c.runTimers();
+  await settle();
+  assert.equal(c.joins().length, 1);
+  assert.deepEqual(c.replaced, []);
+  c.socket.receive({ type: "user_join_transmission", status: "failed", transmission_id: "123456789",
+                     request_id: c.joins()[0].request_id, error_code: "REMOTE_UNRESPONSIVE" });
+  assert.deepEqual(c.replaced, ["../"]);
+  assert.match(storage.data.get("vendidesk_notice"), /did not respond/);
+});
+
+test("pressing Disconnect goes back to the home page without a message", async () => {
+  const storage = memoryStorage(null);
+  const c = createClient({ storage });
+  c.runTimers();
+  await settle();
+  c.window.disconnect();
+  assert.deepEqual(c.replaced, ["../"]);
+  assert.equal(storage.data.has("vendidesk_notice"), false);
 });
