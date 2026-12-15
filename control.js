@@ -29,8 +29,15 @@
 
   function loadMouseMode() {
     try {
-      if (window.localStorage.getItem(MOUSE_MODE_STORAGE_KEY) === "absolute") return "absolute";
+      const saved = window.localStorage.getItem(MOUSE_MODE_STORAGE_KEY);
+      if (saved === "absolute" || saved === "relative") return saved;
     } catch (_) { /* Storage may be disabled. */ }
+    // VendiDesk: with a real mouse (laptop/desktop) the pointer goes exactly
+    // where it points and the picture never slides; touch screens keep the
+    // original relative mode. The choice in the session menu still wins.
+    try {
+      if (window.matchMedia?.("(pointer: fine)").matches && !window.matchMedia("(pointer: coarse)").matches) return "absolute";
+    } catch (_) { /* matchMedia unavailable */ }
     return "relative";
   }
 

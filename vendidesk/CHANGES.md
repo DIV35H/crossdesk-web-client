@@ -140,3 +140,11 @@ desktop app), and the icon file names.
   states that this is a modified version of CrossDesk Web Client (LGPL-3.0).
 - `portal/manage.html`, `portal/manage.js`: installer example renamed.
 - `web_client.js`: console labels `[CrossDesk]` -> `[VendiDesk]`.
+
+## 2026-12-15 – Normal mouse by default on computers
+
+- `control.js` (`loadMouseMode`): with a real mouse (CSS `pointer: fine`)
+  the default mouse mode is now "absolute": the pointer goes where it points
+  and the picture no longer slides when the mouse is pushed past an edge.
+  Touch devices keep the original "relative" default; a mode chosen in the
+  session menu is still remembered and wins.
