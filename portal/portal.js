@@ -5,7 +5,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const views = ["loading", "signin", "change-password", "totp-setup", "totp", "home",
-                 "change-password-active"];
+                 "change-password-active", "download"];
   let csrf = "";
   let username = "";
 
@@ -143,6 +143,28 @@
 
   // Why the last session ended, left by the web client in this tab's session
   // storage (our own text; shown with textContent).
+  // The installer details come from downloads/latest.json, which only a
+  // signed-in browser may read (nginx asks the server first).
+  async function loadDownload() {
+    const link = $("download-link"), details = $("download-details"), none = $("download-none");
+    link.hidden = details.hidden = none.hidden = true;
+    let info = null;
+    try {
+      const response = await fetch("downloads/latest.json", { cache: "no-store", credentials: "same-origin", redirect: "manual" });
+      if (response.ok && (response.headers.get("content-type") || "").includes("json")) info = await response.json();
+    } catch (_) { info = null; }
+    const safeName = info && typeof info.file === "string" && /^[A-Za-z0-9._-]+\.exe$/.test(info.file);
+    if (!safeName) { none.hidden = false; return; }
+    link.href = "downloads/" + encodeURIComponent(info.file);
+    link.setAttribute("download", info.file);
+    link.textContent = "Download " + info.file;
+    $("download-version").textContent = String(info.version || "—");
+    $("download-size").textContent = Number.isFinite(info.size) ? (info.size / 1048576).toFixed(1) + " MB" : "—";
+    $("download-date").textContent = String(info.published || "—");
+    $("download-sha").textContent = String(info.sha256 || "—");
+    link.hidden = details.hidden = false;
+  }
+
   function showSessionNotice() {
     let notice = "";
     try {
@@ -282,6 +304,10 @@
     } else if (action === "change-password") {
       say("");
       show("change-password-active");
+    } else if (action === "download") {
+      say("");
+      show("download");
+      loadDownload();
     } else if (action === "home") {
       say("");
       refresh();

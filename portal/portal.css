@@ -136,3 +136,11 @@ legend { font-weight: 600; font-size: 0.95rem; padding: 0 4px; }
 .choice button:hover { background: #f3f6fb; }
 .choice button.active { border: 2px solid var(--accent); background: #e8eef8; padding: 11px; }
 @media (max-width: 420px) { .choice { grid-template-columns: 1fr; } }
+
+/* VendiDesk: download page */
+#download-link { display: block; text-align: center; margin: 12px 0; }
+dl.details { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 16px; }
+dl.details dt { color: var(--muted); }
+dl.details dd { margin: 0; overflow-wrap: anywhere; }
+ol.steps { padding-left: 20px; line-height: 1.5; }
+#download h2 { font-size: 1.05rem; margin: 16px 0 4px; }

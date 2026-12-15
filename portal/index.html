@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>VendiDesk – Sign in</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="portal.css?v=5">
+  <link rel="stylesheet" href="portal.css?v=6">
 </head>
 <body>
   <main class="card" aria-live="polite">
@@ -91,9 +91,33 @@
         <button type="submit">Connect</button>
         <p class="hint small">Works for any PC whose password or code you have. PCs in your list can also be reached without a password under Unattended devices.</p>
       </form>
+      <button type="button" class="secondary" data-action="download">Download VendiDesk</button>
       <a class="button secondary-link" id="admin-link" href="manage.html" hidden>Administration</a>
       <button type="button" class="secondary" data-action="change-password">Change password</button>
       <button type="button" class="link" data-action="signout">Sign out</button>
+    </section>
+
+    <section id="download" hidden>
+      <h1>Download VendiDesk</h1>
+      <p class="hint">Install this on the PCs you support. It is for this company only; do not share the link.</p>
+      <div id="download-info">
+        <a class="button" id="download-link" href="#" download hidden>Download installer</a>
+        <dl id="download-details" class="details" hidden>
+          <dt>Version</dt><dd id="download-version"></dd>
+          <dt>Size</dt><dd id="download-size"></dd>
+          <dt>Published</dt><dd id="download-date"></dd>
+          <dt>SHA-256</dt><dd id="download-sha" class="mono small"></dd>
+        </dl>
+        <p id="download-none" class="hint" hidden>No installer has been published yet. Ask your administrator.</p>
+      </div>
+      <h2>Installing</h2>
+      <ol class="steps">
+        <li>If an older VendiDesk is installed, remove it first: Settings &gt; Apps &gt; VendiDesk &gt; Uninstall.</li>
+        <li>Run the installer as administrator and follow the steps. Windows may warn that the publisher is unknown: choose <em>More info</em> &gt; <em>Run anyway</em>.</li>
+        <li>Open VendiDesk on the PC. It shows the PC's device ID and password.</li>
+        <li>To add the PC to the library automatically, an administrator can give you an enrolment code to use with the installer (Administration &gt; Enrolment codes).</li>
+      </ol>
+      <button type="button" class="link" data-action="home">Back</button>
     </section>
 
     <form id="change-password-active" hidden>
@@ -113,6 +137,6 @@
     <a href="https://github.com/DIV35H/crossdesk-web-client/blob/vendidesk/vendidesk/NOTICE.md" rel="noopener noreferrer">Licence and source code</a>
   </footer>
   <script src="vendor/qrcode-generator-1.4.4.js"></script>
-  <script src="portal.js?v=6"></script>
+  <script src="portal.js?v=7"></script>
 </body>
 </html>

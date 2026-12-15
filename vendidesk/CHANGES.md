@@ -160,3 +160,16 @@ desktop app), and the icon file names.
   (127.0.0.1 only on a cloud server).
 - `vendidesk-config.js`: `RELAY_HOST` for the browser's STUN address (the
   page's own name is behind Cloudflare's proxy, which cannot carry it).
+
+## 2026-12-15 – Download page for the installer
+
+- `portal/index.html`, `portal/portal.js`, `portal/portal.css`: a
+  "Download VendiDesk" button on the home page opens a page with the
+  installer, its version, size, date and SHA-256, and install steps.
+- `vendidesk/deploy/snippets/site.conf`: `/downloads/` is served only to a
+  fully signed-in technician or admin (same server check as `/connect/`);
+  `.exe` files are sent as downloads, `latest.json` is never cached.
+- `vendidesk/deploy/compose.yaml`, `deploy.sh`: `/opt/vendidesk-web/downloads`
+  is mounted read-only and kept between deploys.
+- New `vendidesk/deploy/publish-installer.sh`: puts an installer on the page
+  (keeps the newest two).

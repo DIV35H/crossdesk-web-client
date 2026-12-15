@@ -30,6 +30,7 @@ ip_ok "$VENDIDESK_TUNNEL_IP" || { echo "VENDIDESK_TUNNEL_IP must be an IPv4 addr
 export VENDIDESK_HTTP_BIND VENDIDESK_HTTPS_BIND
 # -----------------------------------------------------------------------------
 
+install -d -m 0755 "$DEST/downloads"   # kept between deploys (publish-installer.sh)
 rm -rf "$DEST/site.new" && mkdir -p "$DEST/site.new/connect"
 cd "$SRC"
 cp -a portal/. "$DEST/site.new/"
