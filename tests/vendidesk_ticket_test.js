@@ -14,7 +14,7 @@ const TICKET_A = "ticket:" + "a".repeat(64);
 const TICKET_B = "ticket:" + "b".repeat(64);
 
 function createClient({ search = "?device=123456789", connectReplies = [], sessionStatus = 200,
-                        passwordField = false } = {}) {
+                        passwordField = false, storage = null } = {}) {
   const messages = [];
   const requests = [];
   const assigned = [];
@@ -63,6 +63,7 @@ function createClient({ search = "?device=123456789", connectReplies = [], sessi
     CROSSDESK_CONFIG: { signalingUrl: "wss://example.test/", vendideskTickets: true },
     location: { search, pathname: "/connect/", assign: (url) => assigned.push(url) },
     history: { replaceState() {} },
+    sessionStorage: storage,
   };
   vm.runInNewContext(source, {
     window, fetch, URLSearchParams,
@@ -200,4 +201,40 @@ test("temporary access: a refusal says to check the password or code", async () 
   c.socket.receive({ type: "user_join_transmission", status: "failed", transmission_id: "987654321",
                      request_id: String(c.joins()[0].request_id), error_code: "AUTHENTICATION_FAILED" });
   assert.match(c.elements["connection-feedback"].textContent, /Check the password or code/);
+});
+
+// ---- "Temporary devices" on the portal home page hands over through session storage.
+
+function memoryStorage(entry) {
+  const data = new Map(entry ? [["vendidesk_temporary", JSON.stringify(entry)]] : []);
+  return { data, getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) };
+}
+
+test("temporary hand-off: connects once with the code, and removes it from storage", async () => {
+  const storage = memoryStorage({ device: "987654321", secret: "abcd-ef23", at: Date.now() });
+  const c = createClient({ search: "?temporary=1", passwordField: true, storage });
+  assert.equal(storage.data.size, 0, "removed as soon as it is read");
+  c.runTimers();
+  await settle();
+  assert.equal(c.requests.filter(({ url }) => url === "/api/portal/connect").length, 0, "no ticket");
+  assert.deepEqual(c.joins().map(({ transmission_id }) => transmission_id), ["987654321@invite:ABCDEF23"]);
+  c.runTimers();
+  await settle();
+  assert.equal(c.joins().length, 1, "only once");
+});
+
+test("temporary hand-off: old, malformed or missing data does nothing", async () => {
+  for (const entry of [
+    { device: "987654321", secret: "ab12CD", at: Date.now() - 120000 },
+    { device: "98765432x", secret: "ab12CD", at: Date.now() },
+    { device: "987654321", secret: "x".repeat(40), at: Date.now() },
+    null,
+  ]) {
+    const storage = memoryStorage(entry);
+    const c = createClient({ search: "?temporary=1", passwordField: true, storage });
+    c.runTimers();
+    await settle();
+    assert.equal(c.joins().length, 0, JSON.stringify(entry));
+    assert.equal(storage.data.size, 0);
+  }
 });

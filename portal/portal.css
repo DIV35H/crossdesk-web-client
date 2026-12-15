@@ -128,3 +128,11 @@ legend { font-weight: 600; font-size: 0.95rem; padding: 0 4px; }
 .filters .field { margin: 0; }
 .filters .actions { display: flex; gap: 0.5rem; }
 .code-display { font-size: 1.6rem; letter-spacing: 0.1em; padding: 0.5rem 0; user-select: all; }
+/* VendiDesk: home page choice between unattended and temporary devices */
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 14px; }
+.choice button { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 12px; }
+.choice button span { font-size: 0.82rem; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.choice button:hover { background: #f3f6fb; }
+.choice button.active { border: 2px solid var(--accent); background: #e8eef8; padding: 11px; }
+@media (max-width: 420px) { .choice { grid-template-columns: 1fr; } }

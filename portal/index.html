@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>VendiDesk – Sign in</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="portal.css?v=3">
+  <link rel="stylesheet" href="portal.css?v=5">
 </head>
 <body>
   <main class="card" aria-live="polite">
@@ -72,9 +72,25 @@
     <section id="home" hidden>
       <h1>Hello, <span id="display-name"></span></h1>
       <p class="hint">Signed in as <strong id="signed-in-as"></strong>.</p>
-      <h2>My devices</h2>
-      <ul id="devices" class="devices"></ul>
-      <p class="hint small">Press Connect next to an online device. The list updates by itself.</p>
+      <div class="choice" role="tablist" aria-label="Choose how to connect">
+        <button type="button" role="tab" id="choose-unattended" aria-controls="pane-unattended" aria-selected="true" class="active">
+          <strong>Unattended devices</strong><span>PCs in your list. No password needed.</span></button>
+        <button type="button" role="tab" id="choose-temporary" aria-controls="pane-temporary" aria-selected="false">
+          <strong>Temporary devices</strong><span>Any other PC, with its ID and password or code.</span></button>
+      </div>
+      <div id="pane-unattended" role="tabpanel" aria-labelledby="choose-unattended">
+        <ul id="devices" class="devices"></ul>
+        <p class="hint small">Press Connect next to an online device. The list updates by itself.</p>
+      </div>
+      <form id="pane-temporary" role="tabpanel" aria-labelledby="choose-temporary" hidden novalidate>
+        <p class="hint">Ask the person at the PC to open VendiDesk and read out the device ID and the password or temporary code. The session is recorded under your name.</p>
+        <label for="temp-device">Device ID</label>
+        <input id="temp-device" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="9 digits" required>
+        <label for="temp-secret">Password or temporary code</label>
+        <input id="temp-secret" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="6-character password or XXXX-XXXX" required>
+        <button type="submit">Connect</button>
+        <p class="hint small">PCs in your list do not accept passwords; use Unattended devices for those.</p>
+      </form>
       <a class="button secondary-link" id="admin-link" href="manage.html" hidden>Administration</a>
       <button type="button" class="secondary" data-action="change-password">Change password</button>
       <button type="button" class="link" data-action="signout">Sign out</button>
@@ -98,6 +114,6 @@
     <a href="https://github.com/DIV35H/crossdesk-web-client" rel="noopener noreferrer">Source code</a>.
   </footer>
   <script src="vendor/qrcode-generator-1.4.4.js"></script>
-  <script src="portal.js?v=3"></script>
+  <script src="portal.js?v=4"></script>
 </body>
 </html>

@@ -101,3 +101,14 @@ desktop app), and the icon file names.
   shown once with the silent-install command; list; revoke) and
   "Connection log" (filters; "Show older"; CSV export of up to 20,000
   entries, with cells that could start a spreadsheet formula made harmless).
+
+## 2026-12-15 – Home page: unattended or temporary devices
+
+- `portal/index.html`, `portal.js`, `portal.css`: after signing in, the
+  technician chooses **Unattended devices** (their list, Connect without a
+  password) or **Temporary devices** (device ID plus the PC's password or the
+  app's temporary code).
+- `web_client.js` (marked "VendiDesk"): takes the temporary details over from
+  the home page through the browser tab's session storage, never the address
+  bar; uses them once, deletes them straight away, ignores them after 60 s.
+- `tests/vendidesk_ticket_test.js`: 2 more tests.

@@ -101,6 +101,45 @@
     });
   }
 
+  // Home page: "Unattended devices" (the technician's list) or "Temporary
+  // devices" (any other PC, with its password or the app's temporary code).
+  function choose(temporary) {
+    $("choose-unattended").classList.toggle("active", !temporary);
+    $("choose-unattended").setAttribute("aria-selected", String(!temporary));
+    $("choose-temporary").classList.toggle("active", temporary);
+    $("choose-temporary").setAttribute("aria-selected", String(temporary));
+    $("pane-unattended").hidden = temporary;
+    $("pane-temporary").hidden = !temporary;
+    say("");
+    if (temporary) $("temp-device").focus();
+  }
+  $("choose-unattended").addEventListener("click", () => choose(false));
+  $("choose-temporary").addEventListener("click", () => choose(true));
+  const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  $("pane-temporary").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const device = $("temp-device").value.replace(/[\s-]/g, "");
+    const secret = $("temp-secret").value.trim();
+    if (!/^[1-9][0-9]{8}$/.test(device)) { say("The device ID has 9 digits."); $("temp-device").focus(); return; }
+    const code = secret.replace("-", "").toUpperCase();
+    const isCode = code.length === 8 && [...code].every((c) => CODE_ALPHABET.includes(c));
+    if (secret.length !== 6 && !isCode) {
+      say("Enter the 6-character password or the 8-character temporary code (XXXX-XXXX).");
+      $("temp-secret").focus();
+      return;
+    }
+    // Handed to the web client through this tab's session storage, never the
+    // address bar; the web client removes it as soon as it reads it.
+    try {
+      sessionStorage.setItem("vendidesk_temporary", JSON.stringify({ device, secret, at: Date.now() }));
+    } catch (error) {
+      say("This browser blocks session storage. Open the web client and enter the details there.");
+      return;
+    }
+    $("temp-secret").value = "";
+    window.location.href = "connect/?temporary=1";
+  });
+
   async function loadDevices() {
     const list = $("devices");
     const result = await api("GET", "devices");

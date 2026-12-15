@@ -956,6 +956,28 @@ if (VENDIDESK_TICKETS && vendiDeskAutoDevice && elements.transmissionIdInput) {
   elements.transmissionIdInput.value = vendiDeskAutoDevice;
   if (elements.transmissionPwdInput) elements.transmissionPwdInput.value = "";
 }
+// VendiDesk: "Temporary devices" on the portal home page hands over the
+// device ID and password/code through this tab's session storage (never the
+// address bar). Used once, removed at once, ignored after 60 seconds.
+if (VENDIDESK_TICKETS && !vendiDeskAutoDevice) {
+  try {
+    if (new URLSearchParams(window.location.search).get("temporary") === "1") {
+      const raw = window.sessionStorage.getItem("vendidesk_temporary");
+      window.sessionStorage.removeItem("vendidesk_temporary");
+      const handoff = raw ? JSON.parse(raw) : null;
+      if (handoff && typeof handoff.device === "string" && typeof handoff.secret === "string" &&
+          /^[1-9][0-9]{8}$/.test(handoff.device) && handoff.secret.length <= 9 &&
+          Math.abs(Date.now() - Number(handoff.at)) < 60000 &&
+          elements.transmissionIdInput && elements.transmissionPwdInput) {
+        elements.transmissionIdInput.value = handoff.device;
+        elements.transmissionPwdInput.value = handoff.secret;
+        vendiDeskAutoDevice = handoff.device;
+      } else {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    }
+  } catch (error) {}
+}
 
 function vendiDeskAutoConnect() {
   if (!vendiDeskAutoDevice || isConnectionSessionActive) return;
