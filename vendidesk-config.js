@@ -12,13 +12,16 @@
   const SERVER_HOST = "";        // empty = same machine as this page
   const SIGNAL_PORT = 9099;      // CROSSDESK_SERVER_PORT on the server
   const STUN_PORT = 3478;        // COTURN_PORT on the server
+  // VendiDesk: the relay's own DNS name (not behind Cloudflare's proxy).
+  // Filled in by vendidesk/deploy/deploy.sh from VENDIDESK_RELAY_HOST.
+  const RELAY_HOST = "";         // empty = this page's host
   const here = window.location;
   const host = SERVER_HOST || here.hostname;
   const singleEntry = !SERVER_HOST;
   const scheme = here.protocol === "http:" ? "ws" : "wss";
   window.CROSSDESK_CONFIG = {
     signalingUrl: singleEntry ? `${scheme}://${here.host}/` : `wss://${host}:${SIGNAL_PORT}`,
-    iceServers: [{ urls: [`stun:${host}:${STUN_PORT}`] }],
+    iceServers: [{ urls: [`stun:${RELAY_HOST || host}:${STUN_PORT}`] }],
     // Connect with one-time tickets from the technician portal, not passwords.
     vendideskTickets: true,
   };

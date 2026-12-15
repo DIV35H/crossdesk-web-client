@@ -148,3 +148,15 @@ desktop app), and the icon file names.
   and the picture no longer slides when the mouse is pushed past an edge.
   Touch devices keep the original "relative" default; a mode chosen in the
   session menu is still remembered and wins.
+
+## 2026-12-15 – Website settings for a cloud server
+
+- `vendidesk/deploy/nginx.conf`: the server and tunnel-connector addresses
+  are placeholders filled in by `deploy.sh`.
+- `vendidesk/deploy/deploy.sh`: reads `/opt/vendidesk-web/settings.env`
+  (example: `settings.env.example`); without it, the test VM's values are used
+  as before. Also writes the relay name into `vendidesk-config.js`.
+- `vendidesk/deploy/compose.yaml`: port bindings come from the settings
+  (127.0.0.1 only on a cloud server).
+- `vendidesk-config.js`: `RELAY_HOST` for the browser's STUN address (the
+  page's own name is behind Cloudflare's proxy, which cannot carry it).

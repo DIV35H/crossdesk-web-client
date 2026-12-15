@@ -1,6 +1,6 @@
 # VendiDesk front door (sign-in page, web client, tunnel entry point).
 # Start with:  docker compose up -d
-#   Local network: https://172.16.1.189:8443/
+#   Local network: https://<server address>:8443/   (settings.env)
 #   Tunnel:        port 80, from the tunnel connector machine only (see nginx.conf)
 services:
   vendidesk-web:
@@ -8,8 +8,10 @@ services:
     container_name: vendidesk_web
     restart: unless-stopped
     ports:
-      - "8443:8443"
-      - "80:80"
+      # On a cloud server both are bound to 127.0.0.1 (settings.env), so only
+      # the tunnel connector on the same machine can reach them.
+      - "${VENDIDESK_HTTPS_BIND:-8443}:8443"
+      - "${VENDIDESK_HTTP_BIND:-80}:80"
     networks:
       vendidesk:
         # Fixed address: the server trusts visitor addresses only from here
